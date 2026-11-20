@@ -1,5 +1,5 @@
 from datetime import datetime
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request 
 from sqlalchemy.exc import IntegrityError
 from .models import (
     db,
@@ -16,7 +16,7 @@ from .models import (
     Reservation,
 )
 
-api = Blueprint("api", __name__)
+api = Blueprint("api", __name__) """Crée un groupe de routes nommé "api" pour eneregistrer les routes"""
 
 
 def parse_iso_datetime(value: str) -> datetime:
@@ -30,15 +30,15 @@ def parse_iso_datetime(value: str) -> datetime:
 
 @api.get("/outils")
 def list_outils():
-    outils = Outil.query.order_by(Outil.nom.asc()).all()
-    return jsonify([o.to_dict() for o in outils])
+    outils = Outil.query.order_by(Outil.nom.asc()).all() #asc() pour trier par ordre alphabétique
+    return jsonify([o.to_dict() for o in outils]) """Transforme la liste des objets outils récupérés de la base de données en une liste de dictionnaires et renvoie cette liste au frontend sous forme de réponse JSON."""
 
 
-@api.post("/outils")
+@api.post("/outils") #Post pour créer un nouvel outil dans la base de données
 def create_outil():
-    data = request.get_json() or {}
+    data = request.get_json() or {} #Pour récupérer les données JSON envoyées dans la requête HTTP. Si aucune donnée n'est fournie, on utilise un dictionnaire vide par défaut.
     if not data.get("nom"):
-        return jsonify({"error": "Le nom de l'outil est requis"}), 400
+        return jsonify({"error": "Le nom de l'outil est requis"}), 400 #400 signifie que la requête est mal formée ou que des données obligatoires sont manquantes.
 
     outil = Outil(
         nom=data["nom"],
@@ -47,7 +47,7 @@ def create_outil():
     )
     db.session.add(outil)
     db.session.commit()
-    return jsonify(outil.to_dict()), 201
+    return jsonify(outil.to_dict()), 201 #201 Signifie que la ressource a été créée avec succès.
 
 
 @api.post("/outils/<int:id_outil>/mouvement")
@@ -62,7 +62,7 @@ def mouvement_stock(id_outil):
 
     outil = db.session.get(Outil, id_outil)
     if not outil:
-        return jsonify({"error": "Outil introuvable"}), 404
+        return jsonify({"error": "Outil introuvable"}), 404 #404 signifie que la ressource demandée n'a pas été trouvée sur le serveur.
 
     if outil.quantite_disponible + quantite < 0:
         return jsonify({"error": "Stock insuffisant pour effectuer ce retrait"}), 400
@@ -85,7 +85,7 @@ def mouvement_stock(id_outil):
 
 @api.get("/paniers")
 def list_paniers():
-    paniers = Panier.query.order_by(Panier.date_creation.desc()).all()
+    paniers = Panier.query.order_by(Panier.date_creation.desc()).all() #desc() pour trier par ordre décroissant de date de création (plus récent en premier).
     return jsonify([p.to_dict() for p in paniers])
 
 
@@ -109,11 +109,11 @@ def create_panier():
 
         for item in items:
             # Verrouillage de la ligne (SELECT FOR UPDATE) sous PostgreSQL pour éviter les accès concurrents
-            outil = db.session.query(Outil).filter_by(id_outil=item["id_outil"]).with_for_update().first()
+            outil = db.session.query(Outil).filter_by(id_outil=item["id_outil"]).with_for_update().first() #with_for_update() permet de verrouiller la ligne correspondante dans la base de données pour éviter que d'autres transactions ne modifient cette ligne avant que la transaction en cours ne soit terminée.
             qte = item.get("quantite", 1)
 
             if not outil or outil.quantite_disponible < qte:
-                db.session.rollback()
+                db.session.rollback() #Annule tout et aucun changement n'est effectué dans la base de données.
                 return jsonify({"error": f"Stock insuffisant pour l'outil ID {item['id_outil']}"}), 400
 
             outil.quantite_disponible -= qte
@@ -123,12 +123,12 @@ def create_panier():
         db.session.commit()
         return jsonify(panier.to_dict()), 201
 
-    except IntegrityError:
+    except IntegrityError: #exemple d'integrity error : si l'id_sso fourni n'existe pas dans la table Utilisateur 
         db.session.rollback()
         return jsonify({"error": "Utilisateur SSO invalide ou contrainte violée"}), 400
 
 
-@api.patch("/paniers/<int:id_panier>/statut")
+@api.patch("/paniers/<int:id_panier>/statut") #Patch pour mettre à jour le statut d'un panier existant contrairement à Put qui remplace entièrement la ressource.
 def update_panier_statut(id_panier):
     """Change le statut d'un panier et recrédite le stock si rendu ou refusé."""
     data = request.get_json() or {}
@@ -145,7 +145,7 @@ def update_panier_statut(id_panier):
     # Si le panier passe à "rendu" ou "refuse" (et ne l'était pas déjà), on remet les outils en stock
     statuts_retour = {"rendu", "refuse"}
     if nouveau_statut in statuts_retour and panier.statut not in statuts_retour:
-        for ligne in panier.outils_assoc:
+        for ligne in panier.outils_assoc: #panier.outils_assoc signifie tous les objets qui se trouvent dans le panier.
             ligne.outil.quantite_disponible += ligne.quantite
 
     panier.statut = nouveau_statut
@@ -240,6 +240,7 @@ def create_impression():
     )
     db.session.add(impression)
     db.session.commit()
+    
     return jsonify(impression.to_dict()), 201
 
 
