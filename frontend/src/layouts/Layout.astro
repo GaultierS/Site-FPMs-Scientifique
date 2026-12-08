@@ -27,7 +27,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
 ---
 
 <!doctype html>
-<html lang="fr-BE" class="scroll-p-24 scroll-smooth lg:scroll-p-[8.5rem]">
+<html lang="fr-BE" class="scroll-p-24 scroll-smooth lg:scroll-p-[8.5rem] bg-black text-red-400">
   <head>
     <!-- <meta charset="utf-8" /> -->
     <meta content="utf-8" http-equiv="encoding" />
@@ -92,11 +92,35 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
       ]}
     />
   </head>
-  <body class="antialiased" transition:animate="fade">
+  <body class="antialiased min-h-screen bg-black text-red-400 selection:bg-red-600 selection:text-black" transition:animate="fade">
     <Nav />
-    <div>
+    <main class="bg-black text-red-400">
       <slot />
-    </div>
+    </main>
     <Footer />
+
+    <style is:global>
+      :root {
+        color-scheme: dark;
+      }
+
+      html,
+      body {
+        background-color: #000000;
+        color: #f87171; /* Rouge clair bien lisible sur fond noir */
+      }
+
+      h1, h2, h3, h4, h5, h6 {
+        color: #ef4444; /* Rouge vif pour les titres */
+      }
+
+      a {
+        color: #fca5a5; /* Rouge pastel très lisible pour les liens */
+      }
+
+      a:hover {
+        color: #ef4444;
+      }
+    </style>
   </body>
 </html>
