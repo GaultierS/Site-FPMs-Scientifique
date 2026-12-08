@@ -3,7 +3,7 @@ import { Image } from "astro:assets";
 import logo from "@assets/logo.png";
 
 const navItems = [
-  { title: "Reservation du local", href: "/local" },
+  { title: "Réservation du local", href: "/local" },
   { title: "Impressions", href: "/imprimante" },
   { title: "Emprunt d'outils", href: "/emprunt" },
   { title: "Site Fédé", href: "https://fede.fpms.ac.be" },
@@ -11,7 +11,7 @@ const navItems = [
 ---
 
 <header class="sticky top-0 z-20 bg-white font-semibold text-blue-900">
-<nav class="container mx-auto flex justify-between gap-4 p-4 lg:items-center">
+<nav class="container mx-auto flex justify-between gap-4 p-4 lg:block">
     <a
         href="/"
         class="inline-flex items-center gap-2 text-base duration-150 hover:opacity-80 xs:text-lg"
