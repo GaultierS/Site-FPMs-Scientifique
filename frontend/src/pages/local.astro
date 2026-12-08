@@ -1,0 +1,12 @@
+---
+// src/pages/local.astro
+import Layout from "@layouts/Layout.astro";
+import CalendrierReservation from "@components/CalendrierReservation.astro";
+---
+
+<Layout title="Réservation du local">
+  <main class="container mx-auto space-y-6 px-2 pt-4">
+    <h1 class="text-2xl font-semibold text-blue-900">Réservation du local</h1>
+    <CalendrierReservation type="local" id={1} />
+  </main>
+</Layout>

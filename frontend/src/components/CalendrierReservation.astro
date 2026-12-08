@@ -1,0 +1,284 @@
+---
+// src/components/CalendrierReservation.astro
+//
+// Horaire de la semaine pour UNE ressource (le local OU une imprimante).
+// Il lit les réservations dans l'API Flask (GET /api/reservations) et dessine
+// un bloc sur chaque créneau déjà réservé.
+//
+// Exemples :
+//   <CalendrierReservation type="local" id={1} />
+//   <CalendrierReservation type="imprimante" id={2} heureDebut={9} heureFin={20} />
+
+interface Props {
+  type: "local" | "imprimante";
+  id: number;
+  heureDebut?: number; // première heure affichée
+  heureFin?: number; // dernière heure affichée
+  etatsIgnores?: string[]; // les réservations dans ces états n'occupent pas le créneau
+}
+
+const {
+  type,
+  id,
+  heureDebut = 0,
+  heureFin = 24,
+  etatsIgnores = ["refuse", "refusee", "annule", "annulee"],
+} = Astro.props;
+
+// À définir dans frontend/.env si l'API n'est pas sur localhost:5000
+const apiUrl = "http://localhost:5001"; // test temporaire
+---
+
+<section
+  data-calendrier
+  data-api={apiUrl}
+  data-type={type}
+  data-id={id}
+  data-debut={heureDebut}
+  data-fin={heureFin}
+  data-ignores={JSON.stringify(etatsIgnores)}
+  class="mx-auto max-w-5xl rounded-lg border-l-4 border-blue-900 bg-white p-4 shadow-box"
+>
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <h2 class="text-lg font-semibold text-blue-900" data-label>Semaine</h2>
+    <div class="flex gap-2 text-sm font-semibold">
+      <button
+        type="button"
+        data-prev
+        aria-label="Semaine précédente"
+        class="rounded-lg border-2 border-blue-900 px-3 py-1 text-blue-900 transition duration-150 hover:bg-blue-50"
+      >
+        Précédente
+      </button>
+      <button
+        type="button"
+        data-today
+        class="rounded-lg border-2 border-blue-900 px-3 py-1 text-blue-900 transition duration-150 hover:bg-blue-50"
+      >
+        Aujourd'hui
+      </button>
+      <button
+        type="button"
+        data-next
+        aria-label="Semaine suivante"
+        class="rounded-lg border-2 border-blue-900 bg-blue-900 px-3 py-1 text-white transition duration-150 hover:bg-blue-50 hover:text-blue-900"
+      >
+        Suivante
+      </button>
+    </div>
+  </div>
+
+  <p data-statut class="mb-2 min-h-5 text-sm text-red-700" role="status"></p>
+
+  <!-- Défile horizontalement sur petit écran -->
+  <div class="overflow-x-auto">
+    <div class="min-w-[640px]" data-grille></div>
+  </div>
+
+  <div class="mt-3 flex items-center gap-4 text-xs text-slate-600">
+    <span class="inline-flex items-center gap-2">
+      <span class="inline-block h-3 w-3 rounded-sm bg-blue-900"></span>
+      Déjà réservé
+    </span>
+    <span class="inline-flex items-center gap-2">
+      <span class="inline-block h-3 w-3 rounded-sm border border-slate-300 bg-white"></span>
+      Libre
+    </span>
+  </div>
+</section>
+
+<script>
+  const HAUTEUR_HEURE = 24; // px par heure
+  const JOURS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+
+  type Reservation = {
+    debut: string;
+    fin: string;
+    groupe: string | null;
+    id_imprimante: number | null;
+    id_local: number | null;
+    etat: { nom: string } | null;
+  };
+
+  // Retire accents et majuscules : "Refusée" -> "refusee"
+  const normaliser = (s: string) =>
+    s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      // SQLite renvoie des dates sans fuseau : on les considère comme UTC
+  const lireDate = (s: string) =>
+    new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? s : s + "Z");
+
+  function lundiDe(date: Date): Date {
+    const d = new Date(date);
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); // getDay(): 0 = dimanche
+    return d;
+  }
+
+  const formatCourt = (d: Date) =>
+    d.toLocaleDateString("fr-BE", { day: "numeric", month: "short" });
+
+  const formatHeure = (d: Date) =>
+    d.toLocaleTimeString("fr-BE", { hour: "2-digit", minute: "2-digit" });
+
+  function el(tag: string, classes = "", texte = ""): HTMLElement {
+    const e = document.createElement(tag);
+    if (classes) e.className = classes;
+    if (texte) e.textContent = texte; // textContent : pas de risque d'injection HTML
+    return e;
+  }
+
+  function initialiser(root: HTMLElement) {
+    if (root.dataset.pret === "1") return; // évite un double branchement
+    root.dataset.pret = "1";
+
+    const api = root.dataset.api!;
+    const type = root.dataset.type!;
+    const idCible = Number(root.dataset.id);
+    const hDebut = Number(root.dataset.debut);
+    const hFin = Number(root.dataset.fin);
+    const ignores: string[] = JSON.parse(root.dataset.ignores ?? "[]");
+
+    const grille = root.querySelector<HTMLElement>("[data-grille]")!;
+    const label = root.querySelector<HTMLElement>("[data-label]")!;
+    const statut = root.querySelector<HTMLElement>("[data-statut]")!;
+
+    let lundi = lundiDe(new Date());
+    let reservations: Reservation[] = [];
+
+    function reservationsDeLaRessource() {
+      return reservations.filter((r) => {
+        const bonneCible =
+          type === "local" ? r.id_local === idCible : r.id_imprimante === idCible;
+        const etat = r.etat ? normaliser(r.etat.nom) : "";
+        return bonneCible && !ignores.includes(etat);
+      });
+    }
+
+    function dessiner() {
+      const dimanche = new Date(lundi);
+      dimanche.setDate(lundi.getDate() + 6);
+      label.textContent = `Semaine du ${formatCourt(lundi)} au ${formatCourt(dimanche)}`;
+
+      const reservees = reservationsDeLaRessource();
+      const nbHeures = hFin - hDebut;
+      const hauteurTotale = nbHeures * HAUTEUR_HEURE;
+      const colonnes = "3rem repeat(7, minmax(0, 1fr))";
+      const aujourdhui = new Date().toDateString();
+
+      // --- En-tête : jours de la semaine ---
+      const entete = el("div", "grid border-b border-slate-200 text-center text-sm");
+      entete.style.gridTemplateColumns = colonnes;
+      entete.append(el("div"));
+      for (let i = 0; i < 7; i++) {
+        const jour = new Date(lundi);
+        jour.setDate(lundi.getDate() + i);
+        const estAujourdhui = jour.toDateString() === aujourdhui;
+        const cellule = el(
+          "div",
+          "py-2 font-semibold " + (estAujourdhui ? "text-blue-900" : "text-slate-600"),
+        );
+        cellule.append(el("div", "", JOURS[i]));
+        cellule.append(
+          el(
+            "div",
+            "mx-auto w-fit rounded-full px-2 text-xs " +
+              (estAujourdhui ? "bg-blue-900 text-white" : ""),
+            String(jour.getDate()),
+          ),
+        );
+        entete.append(cellule);
+      }
+
+      // --- Corps : colonne des heures + 7 colonnes de jours ---
+      const corps = el("div", "grid");
+      corps.style.gridTemplateColumns = colonnes;
+
+      const colHeures = el("div", "relative text-right text-xs text-slate-500");
+      colHeures.style.height = `${hauteurTotale}px`;
+      for (let h = hDebut; h < hFin; h++) {
+        const t = el("div", "absolute right-1 -translate-y-1/2", `${h}h`);
+        t.style.top = `${(h - hDebut) * HAUTEUR_HEURE}px`;
+        if (h > hDebut) colHeures.append(t);
+      }
+      corps.append(colHeures);
+
+      for (let i = 0; i < 7; i++) {
+        const debutJour = new Date(lundi);
+        debutJour.setDate(lundi.getDate() + i);
+        debutJour.setHours(hDebut, 0, 0, 0);
+        const finJour = new Date(debutJour);
+        finJour.setHours(hFin, 0, 0, 0);
+
+        const col = el("div", "relative border-l border-slate-200");
+        col.style.height = `${hauteurTotale}px`;
+        // Lignes horizontales : une par heure
+        col.style.backgroundImage = `repeating-linear-gradient(to bottom, transparent 0, transparent ${
+          HAUTEUR_HEURE - 1
+        }px, #e2e8f0 ${HAUTEUR_HEURE - 1}px, #e2e8f0 ${HAUTEUR_HEURE}px)`;
+
+        for (const r of reservees) {
+          const debut = lireDate(r.debut);
+          const fin = lireDate(r.fin);
+          // Partie de la réservation qui tombe dans ce jour (gère aussi les nuits)
+          const s = new Date(Math.max(debut.getTime(), debutJour.getTime()));
+          const e = new Date(Math.min(fin.getTime(), finJour.getTime()));
+          if (e <= s) continue;
+
+          const top = ((s.getTime() - debutJour.getTime()) / 3_600_000) * HAUTEUR_HEURE;
+          const hauteur = ((e.getTime() - s.getTime()) / 3_600_000) * HAUTEUR_HEURE;
+
+          const bloc = el(
+            "div",
+            "absolute inset-x-0.5 overflow-hidden rounded bg-blue-900 px-1 py-0.5 text-xs leading-tight text-white",
+          );
+          bloc.style.top = `${top}px`;
+          bloc.style.height = `${Math.max(hauteur - 1, 6)}px`;
+          bloc.title = `${formatHeure(debut)} – ${formatHeure(fin)}`;
+          bloc.append(el("div", "font-semibold", r.groupe || "Réservé"));
+          if (hauteur >= 40) {
+            bloc.append(el("div", "opacity-80", `${formatHeure(s)} – ${formatHeure(e)}`));
+          }
+          col.append(bloc);
+        }
+        corps.append(col);
+      }
+
+      grille.replaceChildren(entete, corps);
+    }
+
+    async function charger() {
+      statut.textContent = "";
+      try {
+        const reponse = await fetch(`${api}/api/reservations`);
+        if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`);
+        reservations = await reponse.json();
+      } catch (e) {
+        statut.textContent =
+          "Impossible de charger (${api}/api/reservations) : ${e}";
+      }
+      dessiner();
+    }
+
+    const changerSemaine = (jours: number) => {
+      lundi.setDate(lundi.getDate() + jours);
+      dessiner();
+    };
+    root.querySelector("[data-prev]")!.addEventListener("click", () => changerSemaine(-7));
+    root.querySelector("[data-next]")!.addEventListener("click", () => changerSemaine(7));
+    root.querySelector("[data-today]")!.addEventListener("click", () => {
+      lundi = lundiDe(new Date());
+      dessiner();
+    });
+
+    dessiner(); // affiche la grille vide tout de suite
+    charger();
+  }
+
+  // astro:page-load se déclenche au premier chargement ET après chaque
+  // navigation (Layout.astro utilise <ClientRouter />).
+  document.addEventListener("astro:page-load", () => {
+    document
+      .querySelectorAll<HTMLElement>("[data-calendrier]")
+      .forEach(initialiser);
+  });
+</script>
