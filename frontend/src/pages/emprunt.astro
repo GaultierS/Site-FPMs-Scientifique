@@ -1,0 +1,102 @@
+---
+import Layout from "@layouts/Layout.astro";
+---
+
+<Layout title="Emprunt d'outils">
+    <main class="container mx-auto space-y-6 px-4 py-4">
+        <h1 class="text-5xl font-semibold">Emprunt d'outils</h1>
+
+        <input id="recherche" type="text" placeholder="Rechercher un  outil..." class="w-full rounded-lg border-2 border-blue-900 px-4 py-2" />
+
+        <p id="compteur-panier" class="text-xl font-medium text-blue-900">Mon panier (0)</p>
+        
+        <ul id="liste-outils" class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3"></ul>
+    </main>
+</Layout>
+
+
+
+<script>
+    const API = "http://localhost:5000/api";
+    let tousLesOutils = [];
+    let panier = {};
+
+    function quantiteDansPanier(id) {
+        return panier[id] || 0;
+    }
+
+    function afficherOutils(outils) {
+        let html = "";
+        for (const outil of outils) {
+        html += "<li class='rounded-2xl bg-white p-4 shadow-box'>";
+        html += "<h3 class='text-xl font-medium'>" + outil.nom + "</h3>";
+        html += "<p>Disponibles : " + outil.quantite_disponible + "</p>";
+        html += "<div class='mt-2 flex items-center gap-3'>";
+        html += "<button class='bouton-moins rounded-lg border-2 border-blue-900 px-3 text-blue-900' data-id='" + outil.id_outil + "'>-</button>";
+        html += "<span>" + quantiteDansPanier(outil.id_outil) + "</span>";
+        html += "<button class='bouton-plus rounded-lg border-2 border-blue-900 bg-blue-900 px-3 text-white' data-id='" + outil.id_outil + "'>+</button>";
+        html += "</div>";
+        html += "</li>";
+        }
+        document.getElementById("liste-outils").innerHTML = html;
+
+        for (const bouton of document.querySelectorAll(".bouton-plus")) {
+            bouton.addEventListener("click", function () {
+                ajouter(Number(bouton.dataset.id));
+            });
+        }
+        for (const bouton of document.querySelectorAll(".bouton-moins")) {
+            bouton.addEventListener("click", function () {
+                retirer(Number(bouton.dataset.id));
+            });
+        }
+    }
+
+    function ajouter(id) {
+        const outil = tousLesOutils.find(function (o) {
+            return o.id_outil === id;
+        });
+        if (quantiteDansPanier(id) < outil.quantite_disponible) {
+            panier[id] = quantiteDansPanier(id) + 1;
+        }
+        rafraichir();
+    }
+
+    function retirer(id) {
+        if (quantiteDansPanier(id) > 0) {
+            panier[id] = quantiteDansPanier(id) - 1;
+        }
+        if (panier[id] === 0) {
+            delete panier[id];
+        }
+        rafraichir();
+    }
+
+    function rafraichir() {
+        let total = 0;
+        for (const id in panier) {
+        total += panier[id];
+        }
+        document.getElementById("compteur-panier").textContent = "Mon panier (" + total + ")";
+        rechercher();
+    }
+
+    async function chargerOutils() {
+        const reponse = await fetch(API + "/outils");
+        tousLesOutils = await reponse.json();
+        afficherOutils(tousLesOutils);
+    }
+
+    function rechercher() {
+        const texte = document.getElementById("recherche").value.toLowerCase();
+        const resultats = tousLesOutils.filter(function (outil) {
+        return outil.nom.toLowerCase().includes(texte);
+        });
+        afficherOutils(resultats);
+    }
+
+    document.addEventListener("astro:page-load", function () {
+        chargerOutils();
+        document.getElementById("recherche").addEventListener("input", rechercher);
+    });
+</script>
