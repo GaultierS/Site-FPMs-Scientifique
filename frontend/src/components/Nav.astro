@@ -45,7 +45,7 @@ const idSso = Astro.cookies.get("id_sso")?.value;
         {idSso ? (
           <a class="bouton-blanc" href="/connexion">{idSso}</a>
         ) : (
-          <a class="bouton-rouge" href="/connexion">Connexion</a>
+          <a class="bouton-rouge" href="/connexion">Se connecter</a>
         )}
       </li>
     </ul>
@@ -106,7 +106,7 @@ const idSso = Astro.cookies.get("id_sso")?.value;
         {idSso ? (
           <a class="bouton-blanc text-center" href="/connexion">{idSso}</a>
         ) : (
-          <a class="bouton-rouge text-center" href="/connexion">Connexion</a>
+          <a class="bouton-rouge text-center" href="/connexion">Se connecter</a>
         )}
       </li>
     </ul>
