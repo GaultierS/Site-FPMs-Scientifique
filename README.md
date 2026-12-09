@@ -5,7 +5,9 @@
 Site web du Cercle Scientifique de la Faculté Polytechnique de Mons.
 
 ![Astro](https://img.shields.io/badge/Frontend-Astro-BC52EE?logo=astro&logoColor=white)
-![Flask](https://img.shields.io/badge/Backend-Flask-000000?logo=flask&logoColor=white)
+![PHP](https://img.shields.io/badge/Backend-PHP-777BB4?logo=php&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/BD-PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
 </div>
 
@@ -24,50 +26,51 @@ Site web du Cercle Scientifique de la Faculté Polytechnique de Mons.
 
 ## 🌍 Aperçu
 
-Ce projet est composé de deux parties :
+Ce projet est composé de trois parties :
 
 - un **frontend** (Astro) qui affiche les pages du site ;
-- un **backend** (Flask) qui gère la logique serveur et la base de données.
+- un **backend** (fichiers PHP) qui lit et modifie la base de données et répond en JSON ;
+- une **base de données** PostgreSQL.
 
-Les frameworks sont les mêmes que ceux utilisés par la commission web lors de la création de leurs sites fédé.
+Le backend et la base de données tournent dans Docker, de la même façon qu'au TP4 du cours de bases de données (PostgreSQL + pgAdmin + Apache/PHP).
 
 ## 🛠️ Technologies
 
-| Partie   | Framework | Port   | URL                     |
-| :------- | :-------- | :----- | :---------------------- |
-| Frontend | Astro     | `4321` | http://localhost:4321/  |
-| Backend  | Flask     | `5000` | http://localhost:5000/  |
+| Partie          | Outil        | Port   | URL                     |
+| :-------------- | :----------- | :----- | :---------------------- |
+| Frontend        | Astro        | `4321` | http://localhost:4321/  |
+| Backend         | PHP (Apache) | `8000` | http://localhost:8000/  |
+| Base de données | PostgreSQL   | `5432` |                         |
+| Gestion de la BD| pgAdmin      | `5050` | http://localhost:5050/  |
 
 ### Astro
 
 Framework pour le frontend du site. Il permet de créer sans trop de difficultés des pages similaires à celles des sites fédé déjà existants. Le template utilisé est le plus simple de ceux mis à disposition par Astro (*Basics*).
 
-### Flask
+Les pages sont rendues côté serveur (adaptateur `@astrojs/node`) : quand on envoie un formulaire, c'est le haut du fichier `.astro` qui le reçoit et qui appelle le PHP, comme un formulaire HTML envoyé à un fichier PHP au TP.
 
-Framework pour le backend. Sa structure est plus simple que celle de Django, ce qui le rend plus adapté aux petits projets comme le nôtre.
+### PHP + PostgreSQL
+
+Comme au TP4 : chaque fichier PHP se connecte à PostgreSQL avec PDO (`connexion.php`), exécute une requête préparée et renvoie le résultat en JSON. Les tables sont écrites directement en SQL dans `database/`.
 
 ## 📁 Structure du projet
 
 ```text
 /
-├── backend
-│   ├── app
-│   ├── instances
-│   ├── requirements.txt
-│   └── run.py
+├── docker-compose.yml        # lance postgres, pgadmin et web (PHP)
+├── docker
+│   └── Dockerfile-php        # image PHP + Apache avec pdo_pgsql
+├── database                  # exécuté automatiquement au 1er démarrage
+│   └── 01_schema.sql         # création des tables
+├── backend                   # fichiers PHP (servis sur le port 8000)
+│   └── connexion.php
 └── frontend
     ├── public/
-    │   ├── favicon.ico
-    │   └── favicon.svg
     ├── src
     │   ├── assets
-    │   │   └── astro.svg
     │   ├── components
-    │   │   └── Welcome.astro
     │   ├── layouts
-    │   │   └── Layout.astro
     │   └── pages
-    │       └── index.astro
     └── package.json
 ```
 
@@ -80,20 +83,32 @@ cd frontend
 npm install
 ```
 
-### Backend
+### Backend et base de données
 
-```sh
-cd backend
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-```
+Il faut avoir Docker Desktop (comme pour le TP4). Rien d'autre à installer : l'image PHP est construite au premier lancement.
+
+⚠️ Arrêter d'abord les conteneurs du TP4 s'ils tournent, sinon les ports 5432 et 5050 sont déjà pris.
 
 ## 🚀 Lancer le projet
 
-Il faut deux terminaux ouverts en même temps.
+**Terminal 1 : Docker (base de données + PHP)**, à la racine du projet
 
-**Terminal 1 : Astro (frontend)**
+```sh
+docker compose up -d
+```
+
+➡️ PHP : http://localhost:8000/
+
+➡️ pgAdmin : http://localhost:5050/ (pglab@umons.ac.be / pgchangeme). Pour ajouter le serveur : hôte `postgres`, utilisateur `pglab`, mot de passe `userchangeme`.
+
+Les fichiers de `database/` ne sont exécutés qu'à la première création de la base. Pour tout recréer après une modification du SQL :
+
+```sh
+docker compose down -v
+docker compose up -d
+```
+
+**Terminal 2 : Astro (frontend)**
 
 ```sh
 cd frontend
@@ -101,16 +116,6 @@ npm run dev
 ```
 
 ➡️ Disponible sur http://localhost:4321/
-
-**Terminal 2 : Flask (backend)**
-
-```sh
-cd backend
-source venv/bin/activate
-python run.py
-```
-
-➡️ Disponible sur http://localhost:5000/
 
 ### Commandes Astro utiles
 
@@ -126,4 +131,5 @@ python run.py
 - [Site fédé](https://github.com/CommissionWebFPMsAdmin/site-fpms) : utilise uniquement Astro, car il n'y a pas de base de données.
 - [Site des cartes fédé](https://github.com/theau-pauwels/carte-fede/tree/main)
 - [Documentation Astro](https://docs.astro.build)
-- [Documentation Flask](https://flask.palletsprojects.com)
+- [Documentation PHP PDO](https://www.php.net/manual/fr/book.pdo.php)
+- [Documentation PostgreSQL](https://www.postgresql.org/docs/)

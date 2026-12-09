@@ -1,103 +1,105 @@
 ---
 import Layout from "@layouts/Layout.astro";
+
+// Quelques outils d'exemple, écrits à la main pour voir l'affichage.
+// Plus tard, cette liste viendra de la base de données.
+const outils = [
+  { id_outil: 1, nom: "Tournevis", quantite_disponible: 3, image: null },
+  { id_outil: 2, nom: "Visseuse", quantite_disponible: 2, image: null },
+  { id_outil: 3, nom: "Scie sauteuse", quantite_disponible: 1, image: null },
+  { id_outil: 4, nom: "Marteau", quantite_disponible: 4, image: null },
+];
+
+// Classes Tailwind des boutons (mêmes que le bouton « Site Fédé » de la nav)
+const boutonBleu  = "w-full rounded-lg border-2 border-blue-900 bg-blue-900 px-4 py-2 text-white transition duration-150 hover:bg-blue-50 hover:text-blue-900";
+const boutonBlanc = "w-full rounded-lg border-2 border-blue-900 bg-white px-4 py-2 text-blue-900 transition duration-150 hover:bg-blue-50";
 ---
 
 <Layout title="Emprunt d'outils">
-    <main class="container mx-auto space-y-6 px-4 py-4">
-        <h1 class="text-5xl font-semibold">Emprunt d'outils</h1>
+  <main class="container mx-auto px-4 py-4">
+    <div class="mx-auto max-w-5xl space-y-6">
+      <h1 class="text-5xl font-semibold">Emprunt d'outils</h1>
 
-        <input id="recherche" type="text" placeholder="Rechercher un  outil..." class="w-full rounded-lg border-2 border-blue-900 px-4 py-2" />
+      <section class="space-y-2 rounded-lg border-l-4 border-blue-900 bg-white px-6 py-3 font-medium shadow-box">
+        <p>
+          Choisis la quantité de chaque outil, puis valide ta demande. Un responsable du local la prépare et tu recevras un email lorsqu'elle est prête à être récupérée. Tu peux également suivre son état dans « Mes demandes ».
+        </p>
+      </section>
 
-        <p id="compteur-panier" class="text-xl font-medium text-blue-900">Mon panier (0)</p>
-        
-        <ul id="liste-outils" class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3"></ul>
-    </main>
+      <!-- Recherche (affichage seulement pour l'instant) -->
+      <form class="flex gap-2">
+        <input
+          name="recherche"
+          placeholder="Rechercher un outil..."
+          class="w-full rounded-lg border-2 border-blue-900 px-4 py-2"
+        />
+        <button type="button" class="rounded-lg border-2 border-blue-900 bg-blue-900 px-4 py-2 text-white">
+          Rechercher
+        </button>
+      </form>
+
+      <!-- Sur téléphone, le panier est tout en bas : ce lien y descend -->
+      <a href="#panier" class="block font-medium text-blue-900 underline lg:hidden">
+        Voir mon panier (0)
+      </a>
+
+      <!-- Les outils à gauche, le panier à droite -->
+      <form class="grid gap-6 lg:grid-cols-[1fr_18rem]">
+        <ul class="grid grid-cols-1 gap-4 self-start sm:grid-cols-2">
+          {
+            outils.map((outil) => (
+              <li class="overflow-hidden rounded-2xl bg-white shadow-box">
+                {outil.image ? (
+                  <img
+                    src={outil.image}
+                    alt={outil.nom}
+                    loading="lazy"
+                    class="aspect-[3/2] w-full object-cover"
+                  />
+                ) : (
+                  <div class="flex aspect-[3/2] w-full items-center justify-center bg-blue-50 text-blue-900">
+                    Pas de photo
+                  </div>
+                )}
+                <div class="p-4">
+                  <h3 class="text-xl font-medium">{outil.nom}</h3>
+                  <p>Disponibles : {outil.quantite_disponible}</p>
+                  <label class="mt-2 flex items-center gap-2">
+                    Quantité :
+                    <input
+                      type="number"
+                      name={"quantite_" + outil.id_outil}
+                      min="0"
+                      max={outil.quantite_disponible}
+                      value="0"
+                      class="w-20 rounded-lg border-2 border-blue-900 px-2 py-1"
+                    />
+                  </label>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+
+        <aside
+          id="panier"
+          class="space-y-3 self-start rounded-lg border-l-4 border-blue-900 bg-white px-6 py-4 font-medium shadow-box lg:sticky lg:top-32"
+        >
+          <h2 class="text-xl">Mon panier (0)</h2>
+          <p>Ton panier est vide.</p>
+          <button type="button" class={boutonBlanc}>
+            Mettre à jour le panier
+          </button>
+          <button type="button" class={boutonBleu}>
+            Valider ma demande
+          </button>
+        </aside>
+      </form>
+
+      <section class="space-y-2 rounded-lg border-l-4 border-blue-900 bg-white px-6 py-3 font-medium shadow-box">
+        <h2 class="text-xl">Mes demandes</h2>
+        <p>Aucune demande pour l'instant.</p>
+      </section>
+    </div>
+  </main>
 </Layout>
-
-
-
-<script>
-    // @ts-nocheck
-    const API = "http://localhost:5000/api";
-    let tousLesOutils = [];
-    let panier = {};
-
-    function quantiteDansPanier(id) {
-        return panier[id] || 0;
-    }
-
-    function afficherOutils(outils) {
-        let html = "";
-        for (const outil of outils) {
-        html += "<li class='rounded-2xl bg-white p-4 shadow-box'>";
-        html += "<h3 class='text-xl font-medium'>" + outil.nom + "</h3>";
-        html += "<p>Disponibles : " + outil.quantite_disponible + "</p>";
-        html += "<div class='mt-2 flex items-center gap-3'>";
-        html += "<button class='bouton-moins rounded-lg border-2 border-blue-900 px-3 text-blue-900' data-id='" + outil.id_outil + "'>-</button>";
-        html += "<span>" + quantiteDansPanier(outil.id_outil) + "</span>";
-        html += "<button class='bouton-plus rounded-lg border-2 border-blue-900 bg-blue-900 px-3 text-white' data-id='" + outil.id_outil + "'>+</button>";
-        html += "</div>";
-        html += "</li>";
-        }
-        document.getElementById("liste-outils").innerHTML = html;
-
-        for (const bouton of document.querySelectorAll(".bouton-plus")) {
-            bouton.addEventListener("click", function () {
-                ajouter(Number(bouton.dataset.id));
-            });
-        }
-        for (const bouton of document.querySelectorAll(".bouton-moins")) {
-            bouton.addEventListener("click", function () {
-                retirer(Number(bouton.dataset.id));
-            });
-        }
-    }
-
-    function ajouter(id) {
-        const outil = tousLesOutils.find(function (o) {
-            return o.id_outil === id;
-        });
-        if (quantiteDansPanier(id) < outil.quantite_disponible) {
-            panier[id] = quantiteDansPanier(id) + 1;
-        }
-        rafraichir();
-    }
-
-    function retirer(id) {
-        if (quantiteDansPanier(id) > 0) {
-            panier[id] = quantiteDansPanier(id) - 1;
-        }
-        if (panier[id] === 0) {
-            delete panier[id];
-        }
-        rafraichir();
-    }
-
-    function rafraichir() {
-        let total = 0;
-        for (const id in panier) {
-        total += panier[id];
-        }
-        document.getElementById("compteur-panier").textContent = "Mon panier (" + total + ")";
-        rechercher();
-    }
-
-    async function chargerOutils() {
-        const reponse = await fetch(API + "/outils");
-        tousLesOutils = await reponse.json();
-        afficherOutils(tousLesOutils);
-    }
-
-    function rechercher() {
-        const texte = document.getElementById("recherche").value.toLowerCase();
-        const resultats = tousLesOutils.filter(function (outil) {
-        return outil.nom.toLowerCase().includes(texte);
-        });
-        afficherOutils(resultats);
-    }
-
-    document.addEventListener("astro:page-load", function () {
-        chargerOutils();
-        document.getElementById("recherche").addEventListener("input", rechercher);
-    });
-</script>
