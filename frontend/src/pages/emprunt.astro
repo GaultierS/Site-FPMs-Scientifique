@@ -41,7 +41,7 @@ const outils = [
 
       <!-- Les outils à gauche, le panier à droite -->
       <form class="grid gap-6 lg:grid-cols-[1fr_18rem]">
-        <ul class="grid grid-cols-1 gap-4 self-start sm:grid-cols-2">
+        <ul class="grid grid-cols-1 gap-3 self-start sm:grid-cols-2 lg:grid-cols-3">
           {
             outils.map((outil) => (
               <li class="overflow-hidden rounded-2xl bg-white shadow-box">
@@ -57,8 +57,8 @@ const outils = [
                     Pas de photo
                   </div>
                 )}
-                <div class="p-4">
-                  <h3 class="text-xl font-medium">{outil.nom}</h3>
+                <div class="p-3">
+                  <h3 class="text-lg font-medium">{outil.nom}</h3>
                   <p>Disponibles : {outil.quantite_disponible}</p>
                   <label class="mt-2 flex items-center gap-2">
                     Quantité :
