@@ -32,7 +32,7 @@ Ce projet est composé de trois parties :
 - un **backend** (fichiers PHP) qui lit et modifie la base de données et répond en JSON ;
 - une **base de données** PostgreSQL.
 
-Le backend et la base de données tournent dans Docker, de la même façon qu'au TP4 du cours de bases de données (PostgreSQL + pgAdmin + Apache/PHP).
+Le backend et la base de données tournent dans Docker, avec le dépôt Docker du TP4 ([postgresql_container](https://github.com/guttadauriaa/postgresql_container)), installé à côté de ce projet comme au TP4.1.
 
 ## 🛠️ Technologies
 
@@ -41,7 +41,7 @@ Le backend et la base de données tournent dans Docker, de la même façon qu'au
 | Frontend        | Astro        | `4321` | http://localhost:4321/  |
 | Backend         | PHP (Apache) | `8000` | http://localhost:8000/  |
 | Base de données | PostgreSQL   | `5432` |                         |
-| Gestion de la BD| pgAdmin      | `5050` | http://localhost:5050/  |
+| Gestion de la BD| pgAdmin      | `5050` | https://localhost:5050/ |
 
 ### Astro
 
@@ -51,17 +51,14 @@ Les pages sont rendues côté serveur (adaptateur `@astrojs/node`) : quand on en
 
 ### PHP + PostgreSQL
 
-Comme au TP4 : chaque fichier PHP se connecte à PostgreSQL avec PDO (`connexion.php`), exécute une requête préparée et renvoie le résultat en JSON. Les tables sont écrites directement en SQL dans `database/`.
+Comme au TP4 : chaque fichier PHP se connecte à PostgreSQL avec PDO (`connexion.php`), exécute une requête préparée et renvoie le résultat en JSON. Les tables sont écrites en SQL dans `database/` puis exécutées à la main dans pgAdmin (Query Tool), comme au TP4.2.
 
 ## 📁 Structure du projet
 
 ```text
 /
-├── docker-compose.yml        # lance postgres, pgadmin et web (PHP)
-├── docker
-│   └── Dockerfile-php        # image PHP + Apache avec pdo_pgsql
-├── database                  # exécuté automatiquement au 1er démarrage
-│   └── 01_schema.sql         # création des tables
+├── database                  # nos scripts SQL (à lancer dans pgAdmin)
+│   └── 01_schema.sql
 ├── backend                   # fichiers PHP (servis sur le port 8000)
 │   └── connexion.php
 └── frontend
@@ -85,28 +82,36 @@ npm install
 
 ### Backend et base de données
 
-Il faut avoir Docker Desktop (comme pour le TP4). Rien d'autre à installer : l'image PHP est construite au premier lancement.
+Comme au TP4.1, dans son dossier personnel (à côté de `Site-FPMs-Scientifique`) :
 
-⚠️ Arrêter d'abord les conteneurs du TP4 s'ils tournent, sinon les ports 5432 et 5050 sont déjà pris.
+```sh
+cd ~
+git clone https://github.com/guttadauriaa/postgresql_container.git
+```
+
+Puis, dans `~/postgresql_container/docker-compose-full-18.yml`, service `web`, remplacer la ligne `- ./src:/var/www/html:z` par :
+
+```yaml
+- ../Site-FPMs-Scientifique/backend:/var/www/html:z
+```
+
+Apache sert alors les fichiers PHP de notre dossier `backend/`.
 
 ## 🚀 Lancer le projet
 
-**Terminal 1 : Docker (base de données + PHP)**, à la racine du projet
+**Terminal 1 : Docker (base de données + PHP)**, mêmes commandes qu'au TP4
 
 ```sh
-docker compose up -d
+cd ~/postgresql_container
+docker compose -f docker-compose-full-18.yml build
+docker compose -f docker-compose-full-18.yml up -d
 ```
 
 ➡️ PHP : http://localhost:8000/
 
-➡️ pgAdmin : http://localhost:5050/ (pglab@umons.ac.be / pgchangeme). Pour ajouter le serveur : hôte `postgres`, utilisateur `pglab`, mot de passe `userchangeme`.
+➡️ pgAdmin : https://localhost:5050/ (pglab@umons.ac.be / pgchangeme). Le serveur « Pglab » est déjà ajouté (utilisateur `pglab`, mot de passe `userchangeme`). Clic droit sur `pglab_database` → Query Tool, puis exécuter `database/01_schema.sql`.
 
-Les fichiers de `database/` ne sont exécutés qu'à la première création de la base. Pour tout recréer après une modification du SQL :
-
-```sh
-docker compose down -v
-docker compose up -d
-```
+Pour arrêter : `docker compose -f docker-compose-full-18.yml down`
 
 **Terminal 2 : Astro (frontend)**
 

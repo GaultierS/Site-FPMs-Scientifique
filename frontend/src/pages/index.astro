@@ -2,7 +2,6 @@
 import { Image } from "astro:assets";
 
 import Layout from "@layouts/Layout.astro";
-import Grid from "@components/Grid.astro";
 
 import local from "@assets/local.jpg";
 import comitePhoto from "@assets/comite.webp";
@@ -40,12 +39,7 @@ const comite = [
         <h1
           class="mx-auto w-[100%-3rem] max-w-4xl px-8 pe-16 text-4xl font-semibold text-white shadow-black text-shadow-title"
         >
-          Bienvenue sur le site du
-          <span
-            class="bg-gradient-to-r from-blue-900 to-blue-600 bg-clip-text text-transparent drop-shadow-white text-shadow-none"
-            >Cercle Scientifique</span
-          >
-          de la Faculté Polytechnique de Mons !
+          Bienvenue sur le site du <span class="bg-gradient-to-r from-blue-900 to-blue-600 bg-clip-text text-transparent drop-shadow-white text-shadow-none">Cercle Scientifique</span> de la Faculté Polytechnique de Mons !
         </h1>
       </div>
     </section>
@@ -61,22 +55,8 @@ const comite = [
         <strong>Cercles fédérés</strong>, six <strong>Commissions</strong> et quatre
         <strong>Régionales</strong>.
       </p>
-
-      <ul>
-        <li><h3>Ses buts principaux sont :</h3></li>
-        <li>
-          - La représentation des étudiants Polytech auprès des instances
-          académiques
-        </li>
-        <li>
-          - L'organisation d'événements folkloriques, culturels,
-          philanthropiques, sportifs et festifs
-        </li>
-      </ul>
     </section>
-    <div class="mx-auto max-w-5xl">
-      <Grid title="Nos services" list={services} />
-    </div>
+
     <section
       class="mx-auto max-w-5xl rounded-lg border-r-4 border-blue-900 bg-white font-medium shadow-box sm:flex"
     >

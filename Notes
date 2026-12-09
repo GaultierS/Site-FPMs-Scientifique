@@ -9,16 +9,14 @@ Notes du projet, expliquant le rôles de chaque fichier
 
 => (PHP + PostgreSQL dans Docker, comme au TP4)
 
-- docker-compose.yml = lance 3 conteneurs : postgres (la base), pgadmin (pour voir les tables), web (Apache + PHP)
--> docker compose up -d pour tout démarrer, docker compose down pour tout arrêter
-
-- docker/Dockerfile-php = image PHP + Apache, on y ajoute juste pdo_pgsql pour que PHP puisse parler à PostgreSQL
+- Docker : on utilise le dépôt du TP4 (~/postgresql_container), installé comme au TP4.1. Seul changement : dans docker-compose-full-18.yml, ./src remplacé par ../Site-FPMs-Scientifique/backend
+-> docker compose -f docker-compose-full-18.yml build puis up -d, depuis ~/postgresql_container
 
 - database/01_schema.sql = crée le schéma scientifique et les tables (à écrire)
--> exécuté automatiquement au premier démarrage de postgres (si on le modifie : docker compose down -v puis up -d)
+-> à exécuter à la main dans pgAdmin (Query Tool sur pglab_database), comme au TP4.2
 
 - backend/connexion.php = ouvre la connexion PDO vers la base, inclus au début de tous les autres fichiers PHP
--> dit aussi que la réponse est du JSON et autorise Astro (localhost:4321) à lire les réponses
+-> test : http://localhost:8000/connexion.php doit afficher une page blanche (comme au TP4.2, question 8)
 
 -------------------------------------------------------
                         FRONTEND
