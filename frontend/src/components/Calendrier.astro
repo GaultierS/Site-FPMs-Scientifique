@@ -32,10 +32,10 @@ const {
   data-debut={heureDebut}
   data-fin={heureFin}
   data-ignores={JSON.stringify(etatsIgnores)}
-  class="mx-auto max-w-5xl rounded-lg border-l-4 border-blue-900 bg-white p-4 shadow-box"
+  class="encadre mx-auto max-w-5xl"
 >
   <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-    <h2 class="text-lg font-semibold text-blue-900" data-label>Semaine</h2>
+    <h2 class="text-lg text-rouge" data-label>Semaine</h2>
     <div class="grid w-full grid-cols-3 gap-2 text-sm font-semibold sm:w-96">
       <button
         type="button"
@@ -48,7 +48,7 @@ const {
       <button
         type="button"
         data-today
-        class="bouton-bleu petit"
+        class="bouton-rouge petit"
       >
         Aujourd'hui
       </button>
@@ -70,7 +70,7 @@ const {
 
   <div class="mt-3 flex items-center gap-4 text-xs text-slate-600">
     <span class="inline-flex items-center gap-2">
-      <span class="inline-block h-3 w-3 rounded-sm bg-blue-900"></span>
+      <span class="inline-block h-3 w-3 rounded-sm bg-rouge"></span>
       Déjà réservé
     </span>
     <span class="inline-flex items-center gap-2">
@@ -167,14 +167,14 @@ const {
         const estAujourdhui = jour.toDateString() === aujourdhui;
         const cellule = el(
           "div",
-          "py-2 font-semibold " + (estAujourdhui ? "text-blue-900" : "text-slate-600"),
+          "py-2 font-semibold " + (estAujourdhui ? "text-rouge" : "text-slate-600"),
         );
         cellule.append(el("div", "", JOURS[i]));
         cellule.append(
           el(
             "div",
             "mx-auto w-fit rounded-full px-2 text-xs " +
-              (estAujourdhui ? "bg-blue-900 text-white" : ""),
+              (estAujourdhui ? "bg-rouge text-white" : ""),
             String(jour.getDate()),
           ),
         );
@@ -221,7 +221,7 @@ const {
 
           const bloc = el(
             "div",
-            "absolute inset-x-0.5 overflow-hidden rounded bg-blue-900 px-1 py-0.5 text-xs leading-tight text-white",
+            "absolute inset-x-0.5 overflow-hidden rounded bg-rouge px-1 py-0.5 text-xs leading-tight text-white",
           );
           bloc.style.top = `${top}px`;
           bloc.style.height = `${Math.max(hauteur - 1, 6)}px`;

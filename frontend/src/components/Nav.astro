@@ -11,7 +11,7 @@ const navItems = [
 ];
 ---
 
-<header class="sticky top-0 z-20 bg-white font-semibold text-blue-900">
+<header class="sticky top-0 z-20 bg-white font-semibold text-noir">
 <nav class="container mx-auto flex justify-between gap-4 p-4 lg:block">
     <a
         href="/"
@@ -32,14 +32,14 @@ const navItems = [
           <li class="mx-auto flex items-center justify-center">
             {navItem.title === "Site Fédé" ? (
               <a
-                class="bouton-bleu"
+                class="bouton-rouge"
                 href={navItem.href}
               >
                 {navItem.title}
               </a>
             ) : (
               <a
-                class="relative px-1 py-1 after:absolute after:bottom-0 after:left-0 after:z-50 after:h-[3px] after:w-0 after:rounded-full after:bg-blue-900 after:duration-500 hover:after:w-full"
+                class="relative px-1 py-1 after:absolute after:bottom-0 after:left-0 after:z-50 after:h-[3px] after:w-0 after:rounded-full after:bg-rouge after:duration-500 hover:after:w-full"
                 href={navItem.href}
               >
                 {navItem.title}
@@ -94,14 +94,14 @@ const navItems = [
             <div class="inline-flex">
               {navItem.title === "Devenir membre" ? (
                 <a
-                  class="bouton-bleu"
+                  class="bouton-rouge"
                   href={navItem.href}
                 >
                   {navItem.title}
                 </a>
               ) : (
                 <a
-                  class="relative px-1 py-1 after:absolute after:bottom-0 after:left-0 after:z-50 after:h-[3px] after:w-0 after:rounded-full after:bg-blue-900 after:duration-500 hover:after:w-full"
+                  class="relative px-1 py-1 after:absolute after:bottom-0 after:left-0 after:z-50 after:h-[3px] after:w-0 after:rounded-full after:bg-rouge after:duration-500 hover:after:w-full"
                   href={navItem.href}
                 >
                   {navItem.title}

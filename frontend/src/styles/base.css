@@ -1,6 +1,12 @@
 @import "tailwindcss";
 @config "../../tailwind.config.mjs";
 
+@theme {
+  --color-rouge: #b3151d;       /* rouge du logo, mais plus foncé (vrai du scientifique = #ee1925) */
+  --color-rouge-clair: #f7f2f2; /* fond pale */
+  --color-noir: #231e1f;        /* noir du logo */
+}
+
 @layer base {
   p {
     @apply text-pretty;
@@ -16,15 +22,70 @@
   img {
     @apply [overflow-clip-margin:unset];
   }
+
+  h1 {
+    @apply text-4xl font-semibold text-noir;
+  }
+  h2 {
+    @apply text-2xl font-medium;
+  }
+  h3 {
+    @apply text-lg font-medium text-noir;
+  }
 }
+
+
 @layer components {
-  .bouton-bleu {
-    @apply rounded-lg border-2 border-blue-900 bg-blue-900 px-4 py-2 text-white transition duration-150 hover:bg-blue-50 hover:text-blue-900;
+  /* ---- Mise en page ----- */
+
+  /* mettre sur tout les <main> */
+  .page {
+    @apply container mx-auto space-y-6 px-4 py-4;
+  }
+  /* largeur max et marge automatique + espaces entre chaque bloc verticalement */
+  .colonne {
+    @apply mx-auto max-w-5xl space-y-6;
+  }
+
+  /* ----- Blocs ----- */
+
+  /* bloc important : fond blanc, trait rouge à gauche en mode ombre */
+  .encadre {
+    @apply space-y-3 rounded-xl border-l-4 border-rouge bg-white p-6 text-justify shadow-box;
+  }
+  /* Bloc mis en avant sans ombre avec fond rouge clair. Truc important mais pas le principal nn plus */
+  .encadre-clair {
+    @apply space-y-3 rounded-xl bg-rouge-clair p-6 text-justify;
+  }
+  /* bloc secondaire avec bordure fine */
+  .carte {
+    @apply space-y-2 rounded-xl border border-noir/10 bg-white p-4 text-justify text-sm;
+  }
+  /* Carte avec une image en haut pour outil */
+  .carte-image {
+    @apply overflow-hidden rounded-xl bg-white shadow-box;
+  }
+
+  /* ----- Formulaires et liens et boutons ----- */
+
+  /* Zone pour les entrées (formulaires) */
+  .champ {
+    @apply rounded-lg border-2 border-noir px-4 py-2;
+  }
+  /* Lien dans le texte */
+  .lien {
+    @apply font-medium text-rouge underline;
+  }
+
+  /* Couleur des boutons */
+  .bouton-rouge {
+    @apply rounded-lg border-2 border-rouge bg-rouge px-4 py-2 text-white transition duration-150 hover:bg-rouge-clair hover:text-rouge;
   }
   .bouton-blanc {
-    @apply rounded-lg border-2 border-blue-900 bg-white px-4 py-2 text-blue-900 transition duration-150 hover:bg-blue-50;
+    @apply rounded-lg border-2 border-rouge bg-white px-4 py-2 text-rouge transition duration-150 hover:bg-rouge-clair;
   }
-  /* À ajouter à côté pour un bouton plus petit : class="bouton-bleu petit" */
+
+  /* À ajouter à côté pour un bouton ou un champ pour le rendre plus petit */
   .petit {
     @apply px-3 py-1;
   }
