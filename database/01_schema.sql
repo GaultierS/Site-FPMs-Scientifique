@@ -7,5 +7,3 @@
 -- Toutes les tables "métier" du site sont rangées dans le schéma "scientifique"
 -- (au TP4, c'était le schéma "iot").
 CREATE SCHEMA scientifique;
-
--- Les tables viennent ici.
