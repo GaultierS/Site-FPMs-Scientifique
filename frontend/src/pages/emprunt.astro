@@ -12,11 +12,11 @@ const outils = [
 ---
 
 <Layout title="Emprunt d'outils">
-  <main class="container mx-auto px-4 py-4">
-    <div class="mx-auto max-w-5xl space-y-6">
-      <h1 class="text-5xl font-semibold">Emprunt d'outils</h1>
+  <main class="page">
+    <div class="colonne">
+      <h1>Emprunt d'outils</h1>
 
-      <section class="space-y-2 rounded-lg border-l-4 border-blue-900 bg-white px-6 py-3 font-medium shadow-box">
+      <section class="encadre">
         <p>
           Choisis la quantité de chaque outil, puis valide ta demande. Un responsable du local la prépare et tu recevras un email lorsqu'elle est prête à être récupérée. Tu peux également suivre son état dans « Mes demandes ».
         </p>
@@ -27,24 +27,24 @@ const outils = [
         <input
           name="recherche"
           placeholder="Rechercher un outil..."
-          class="w-full rounded-lg border-2 border-blue-900 px-4 py-2"
+          class="champ w-full"
         />
         <button type="button" class="bouton-bleu">
           Rechercher
         </button>
       </form>
 
-      <!-- Sur téléphone, le panier est tout en bas : ce lien y descend -->
-      <a href="#panier" class="block font-medium text-blue-900 underline lg:hidden">
+      <!-- Sur téléphone, le panier est tout en bas-->
+      <a href="#panier" class="lien block lg:hidden">
         Voir mon panier (0)
       </a>
 
-      <!-- Les outils à gauche, le panier à droite -->
+      <!-- les outils à gauche, le panier à droite -->
       <form class="grid gap-6 lg:grid-cols-[1fr_18rem]">
         <ul class="grid grid-cols-1 gap-3 self-start sm:grid-cols-2 lg:grid-cols-3">
           {
             outils.map((outil) => (
-              <li class="overflow-hidden rounded-2xl bg-white shadow-box">
+              <li class="carte-image">
                 {outil.image ? (
                   <img
                     src={outil.image}
@@ -58,7 +58,7 @@ const outils = [
                   </div>
                 )}
                 <div class="p-3">
-                  <h3 class="text-lg font-medium">{outil.nom}</h3>
+                  <h3>{outil.nom}</h3>
                   <p>Disponibles : {outil.quantite_disponible}</p>
                   <label class="mt-2 flex items-center gap-2">
                     Quantité :
@@ -68,7 +68,7 @@ const outils = [
                       min="0"
                       max={outil.quantite_disponible}
                       value="0"
-                      class="w-20 rounded-lg border-2 border-blue-900 px-2 py-1"
+                      class="champ petit w-20"
                     />
                   </label>
                 </div>
@@ -77,11 +77,12 @@ const outils = [
           }
         </ul>
 
+        <!-- panier a droite -->
         <aside
           id="panier"
-          class="space-y-3 self-start rounded-lg border-l-4 border-blue-900 bg-white px-6 py-4 font-medium shadow-box lg:sticky lg:top-32"
+          class="encadre self-start lg:sticky lg:top-32"
         >
-          <h2 class="text-xl">Mon panier (0)</h2>
+          <h2>Mon panier (0)</h2>
           <p>Ton panier est vide.</p>
           <button type="button" class="bouton-blanc w-full">
             Mettre à jour le panier
@@ -92,8 +93,8 @@ const outils = [
         </aside>
       </form>
 
-      <section class="space-y-2 rounded-lg border-l-4 border-blue-900 bg-white px-6 py-3 font-medium shadow-box">
-        <h2 class="text-xl">Mes demandes</h2>
+      <section class="encadre">
+        <h2>Mes demandes</h2>
         <p>Aucune demande pour l'instant.</p>
       </section>
     </div>

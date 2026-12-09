@@ -6,14 +6,6 @@ import Layout from "@layouts/Layout.astro";
 import local from "@assets/local.jpg";
 import comitePhoto from "@assets/comite.webp";
 
-// Les cartes de la grille : un titre, la page où mène le clic, une image
-// (pour l'instant la photo du local partout, à remplacer par de vraies photos)
-const services = [
-  { name: "Emprunt d'outils", href: "/emprunt", image: local },
-  { name: "Réservation du local", href: "/local", image: local },
-  { name: "Impressions 3D", href: "/impression", image: local },
-];
-
 const comite = [
   { role: "Président", name: "Antonin Meunier" },
   { role: "Trésorier", name: "Romain Bequet" },
@@ -22,7 +14,7 @@ const comite = [
 ---
 
 <Layout title="Accueil">
-  <main class="container mx-auto space-y-6 px-2 pt-4">
+  <main class="page">
     <section
       class="relative -z-10 h-[calc(100vh_-_15rem)] overflow-hidden rounded-3xl shadow-xl"
     >
@@ -43,9 +35,9 @@ const comite = [
         </h1>
       </div>
     </section>
-    <div class="mx-auto max-w-5xl space-y-6">
-      <section class="space-y-3 rounded-xl border-l-4 border-blue-900 bg-white p-6 text-justify shadow-box">
-        <h2 class="text-2xl font-medium">Qu'est-ce que le Cercle Scientifique ?</h2>
+    <div class="colonne">
+      <section class="encadre">
+        <h2>Qu'est-ce que le Cercle Scientifique ?</h2>
         <p>
           Le <strong>Cercle Scientifique</strong> de la Faculté Polytechnique de Mons est l'un des Cercles fédérés de la <strong>Polytech</strong>. Il a pour vocation de promouvoir le bricolage, le travail manuel, les techniques et l'ingénierie au-delà des auditoires.
         </p>
@@ -54,11 +46,11 @@ const comite = [
         </p>
       </section>
 
-      <section class="space-y-3 text-justify">
-        <h2 class="text-xl font-medium">Ce que fait le Cercle</h2>
+      <section class="space-y-3">
+        <h2>Ce que fait le Cercle</h2>
         <div class="space-y-4">
-          <article class="rounded-xl border border-blue-900/10 p-4 text-sm">
-            <h3 class="font-medium text-blue-900">Un acteur du folklore estudiantin</h3>
+          <article class="carte">
+            <h3>Un acteur du folklore estudiantin</h3>
             <p>
               Le Cercle Scientifique participe activement au folklore de la Faculté, notamment à travers la conception et la construction de son <strong>Char</strong>, défilant lors du traditionnel cortège de fin de bleusaille dans les rues de Mons. Véritable projet collectif, sa réalisation rassemble chaque année des étudiants de différentes promotions autour d'un défi à la fois technique et créatif. De la conception à la réalisation, ce projet permet aux étudiants de développer leur savoir-faire, d'apprendre à travailler en équipe et de contribuer à faire vivre les traditions de la Polytech.
             </p>
@@ -66,7 +58,7 @@ const comite = [
             <a
               href="https://www.telemb.be/actu/cortege-de-bleusaille-immersion-dans-la-tradition-du-char-polytech/41345"
               target="_blank"
-              class="mt-3 flex flex-col overflow-hidden rounded-lg border border-blue-900/10 bg-white duration-150 hover:bg-blue-50 sm:flex-row"
+              class="flex flex-col overflow-hidden rounded-lg border border-blue-900/10 bg-white duration-150 hover:bg-blue-50 sm:flex-row"
             >
               <img
                 src="https://www.telemb.be/cdn/ff/1ORvGGl7al6OuaaTPhXS_qZlCaqcQ7890pGpfygFOok/1790779939/public/styles/facebook_share/public/2026-09/00009315_avc-tmb-106893-clean-00-02-52-08-still006.jpeg?itok=ncbbyMh7"
@@ -78,44 +70,43 @@ const comite = [
                 <p class="text-xs text-slate-500">Télé MB · 30 septembre 2026</p>
                 <p class="font-medium text-blue-900">Cortège de bleusaille : immersion dans la tradition du char Polytech</p>
                 <p class="text-xs">Trois semaines de construction en secret pour le char du cortège.</p>
-                <p class="text-xs font-medium text-blue-900 underline">Voir le reportage</p>
               </div>
             </a>
           </article>
-          <article class="rounded-xl border border-blue-900/10 p-4 text-sm">
-            <h3 class="font-medium text-blue-900">Un soutien aux projets académiques</h3>
+          <article class="carte">
+            <h3>Un soutien aux projets académiques</h3>
             <p>
               Le Cercle met à disposition des étudiants un <strong>local-atelier</strong> équipé, de nombreux <strong>outils</strong> ainsi qu'une <strong>imprimante 3D</strong>. Situé au septième étage de la Cité Houzeau, le <strong>local 700</strong> est accessible à tous les étudiants, à toute heure, moyennant une demande préalable auprès du comité.
             </p>
-            <p class="mt-2">
+            <p>
               Ces ressources permettent à chacun de concrétiser ses projets académiques, de réaliser des prototypes, d'expérimenter et de mettre en application les connaissances acquises durant sa formation. Le Cercle Scientifique entend ainsi favoriser l'apprentissage par la pratique en donnant aux étudiants accès à du matériel dont ils ne disposent pas nécessairement à titre personnel.
             </p>
           </article>
-          <article class="rounded-xl border border-blue-900/10 p-4 text-sm">
-            <h3 class="font-medium text-blue-900">Un espace pour apprendre, créer et partager</h3>
+          <article class="carte">
+            <h3>Un espace pour apprendre, créer et partager</h3>
             <p>
               Au-delà du cadre académique et folklorique, le Cercle Scientifique est avant tout un lieu de rencontre ouvert aux étudiants désireux de bricoler, d'apprendre ou de donner vie à leurs idées.
             </p>
-            <p class="mt-2">
+            <p>
               Que l'on soit bricoleur expérimenté ou simple débutant, chacun y trouve l'occasion de découvrir de nouvelles techniques, de partager ses passions et de bénéficier de l'expérience des autres, le tout dans un esprit de convivialité.
             </p>
           </article>
         </div>
       </section>
 
-      <section class="space-y-3 rounded-xl bg-blue-50 p-5 text-justify">
-        <h2 class="text-2xl font-medium">Ouvert à tous</h2>
+      <section class="encadre-bleu">
+        <h2>Ouvert à tous</h2>
         <p>
           Bien qu'étroitement lié aux traditions de la Polytech, le Cercle Scientifique est <strong>ouvert à tous les étudiants</strong>, baptisés ou non, quelle que soit leur faculté. Que ce soit dans le cadre de vos études, d'un projet personnel ou simplement par curiosité, le Scientifique vous accompagne dans la concrétisation de vos idées.
         </p>
       </section>
 
-      <section class="space-y-3 rounded-xl border-l-4 border-blue-900 bg-white p-5 text-justify shadow-box">
-        <h2 class="text-2xl font-medium">À propos du site</h2>
+      <section class="encadre">
+        <h2>À propos du site</h2>
         <p>
           Cette plateforme a été conçue afin de faciliter l'accès aux ressources mises à disposition par le <strong>Cercle Scientifique</strong> et de simplifier les démarches liées à leur utilisation. Elle a vu le jour grâce au travail d'un groupe d'étudiants de BAC3 IG, que le Cercle Scientifique remercie chaleureusement pour leur investissement et leur contribution à la vie du Cercle.
         </p>
-        <h3 class="text-lg font-medium text-blue-900">Depuis cette plateforme, vous pouvez notamment :</h3>
+        <h3>Depuis cette plateforme, vous pouvez notamment :</h3>
         <ul>
           <li>- Réserver un créneau d'utilisation du <strong>local 700</strong> (Cité Houzeau)</li>
           <li>- Réserver l'utilisation de l'<strong>imprimante 3D</strong></li>
