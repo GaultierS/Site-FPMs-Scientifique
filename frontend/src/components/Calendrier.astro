@@ -1,9 +1,8 @@
 ---
-// src/components/CalendrierReservation.astro
+// src/components/Calendrier.astro
 //
 // Horaire de la semaine pour UNE ressource (le local OU une imprimante).
-// Il lit les réservations dans l'API Flask (GET /api/reservations) et dessine
-// un bloc sur chaque créneau déjà réservé.
+// Pour l'instant il n'affiche que la grille vide (pas encore de base de données).
 //
 // Exemples :
 //   <CalendrierReservation type="local" id={1} />
@@ -24,14 +23,10 @@ const {
   heureFin = 24,
   etatsIgnores = ["refuse", "refusee", "annule", "annulee"],
 } = Astro.props;
-
-// À définir dans frontend/.env si l'API n'est pas sur localhost:5000
-const apiUrl = "http://localhost:5001"; // test temporaire
 ---
 
 <section
   data-calendrier
-  data-api={apiUrl}
   data-type={type}
   data-id={id}
   data-debut={heureDebut}
@@ -41,19 +36,19 @@ const apiUrl = "http://localhost:5001"; // test temporaire
 >
   <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
     <h2 class="text-lg font-semibold text-blue-900" data-label>Semaine</h2>
-    <div class="flex gap-2 text-sm font-semibold">
+    <div class="grid w-full grid-cols-3 gap-2 text-sm font-semibold sm:w-96">
       <button
         type="button"
         data-prev
         aria-label="Semaine précédente"
-        class="rounded-lg border-2 border-blue-900 px-3 py-1 text-blue-900 transition duration-150 hover:bg-blue-50"
+        class="bouton-blanc petit"
       >
         Précédente
       </button>
       <button
         type="button"
         data-today
-        class="rounded-lg border-2 border-blue-900 px-3 py-1 text-blue-900 transition duration-150 hover:bg-blue-50"
+        class="bouton-bleu petit"
       >
         Aujourd'hui
       </button>
@@ -61,14 +56,12 @@ const apiUrl = "http://localhost:5001"; // test temporaire
         type="button"
         data-next
         aria-label="Semaine suivante"
-        class="rounded-lg border-2 border-blue-900 bg-blue-900 px-3 py-1 text-white transition duration-150 hover:bg-blue-50 hover:text-blue-900"
+        class="bouton-blanc petit"
       >
         Suivante
       </button>
     </div>
   </div>
-
-  <p data-statut class="mb-2 min-h-5 text-sm text-red-700" role="status"></p>
 
   <!-- Défile horizontalement sur petit écran -->
   <div class="overflow-x-auto">
@@ -97,13 +90,13 @@ const apiUrl = "http://localhost:5001"; // test temporaire
     groupe: string | null;
     id_imprimante: number | null;
     id_local: number | null;
-    etat: { nom: string } | null;
+    statut: string;
   };
 
   // Retire accents et majuscules : "Refusée" -> "refusee"
   const normaliser = (s: string) =>
     s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-      // SQLite renvoie des dates sans fuseau : on les considère comme UTC
+      // Lit une date ; sans fuseau indiqué, on la considère comme UTC
   const lireDate = (s: string) =>
     new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? s : s + "Z");
 
@@ -131,7 +124,6 @@ const apiUrl = "http://localhost:5001"; // test temporaire
     if (root.dataset.pret === "1") return; // évite un double branchement
     root.dataset.pret = "1";
 
-    const api = root.dataset.api!;
     const type = root.dataset.type!;
     const idCible = Number(root.dataset.id);
     const hDebut = Number(root.dataset.debut);
@@ -140,16 +132,16 @@ const apiUrl = "http://localhost:5001"; // test temporaire
 
     const grille = root.querySelector<HTMLElement>("[data-grille]")!;
     const label = root.querySelector<HTMLElement>("[data-label]")!;
-    const statut = root.querySelector<HTMLElement>("[data-statut]")!;
 
     let lundi = lundiDe(new Date());
+    // Vide pour l'instant : plus tard, les réservations viendront de la base de données
     let reservations: Reservation[] = [];
 
     function reservationsDeLaRessource() {
       return reservations.filter((r) => {
         const bonneCible =
           type === "local" ? r.id_local === idCible : r.id_imprimante === idCible;
-        const etat = r.etat ? normaliser(r.etat.nom) : "";
+        const etat = normaliser(r.statut);
         return bonneCible && !ignores.includes(etat);
       });
     }
@@ -246,19 +238,6 @@ const apiUrl = "http://localhost:5001"; // test temporaire
       grille.replaceChildren(entete, corps);
     }
 
-    async function charger() {
-      statut.textContent = "";
-      try {
-        const reponse = await fetch(`${api}/api/reservations`);
-        if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`);
-        reservations = await reponse.json();
-      } catch (e) {
-        statut.textContent =
-          "Impossible de charger (${api}/api/reservations) : ${e}";
-      }
-      dessiner();
-    }
-
     const changerSemaine = (jours: number) => {
       lundi.setDate(lundi.getDate() + jours);
       dessiner();
@@ -270,8 +249,7 @@ const apiUrl = "http://localhost:5001"; // test temporaire
       dessiner();
     });
 
-    dessiner(); // affiche la grille vide tout de suite
-    charger();
+    dessiner();
   }
 
   // astro:page-load se déclenche au premier chargement ET après chaque

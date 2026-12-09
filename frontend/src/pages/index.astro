@@ -6,6 +6,14 @@ import Layout from "@layouts/Layout.astro";
 import local from "@assets/local.jpg";
 import comitePhoto from "@assets/comite.webp";
 
+// Les cartes de la grille : un titre, la page où mène le clic, une image
+// (pour l'instant la photo du local partout, à remplacer par de vraies photos)
+const services = [
+  { name: "Emprunt d'outils", href: "/emprunt", image: local },
+  { name: "Réservation du local", href: "/local", image: local },
+  { name: "Impressions 3D", href: "/impression", image: local },
+];
+
 const comite = [
   { role: "Président", name: "Antonin Meunier" },
   { role: "Trésorier", name: "Romain Bequet" },
@@ -31,12 +39,7 @@ const comite = [
         <h1
           class="mx-auto w-[100%-3rem] max-w-4xl px-8 pe-16 text-4xl font-semibold text-white shadow-black text-shadow-title"
         >
-          Bienvenue sur le site du
-          <span
-            class="bg-gradient-to-r from-blue-900 to-blue-600 bg-clip-text text-transparent drop-shadow-white text-shadow-none"
-            >Cercle Scientifique</span
-          >
-          de la Faculté Polytechnique de Mons !
+          Bienvenue sur le site du <span class="bg-gradient-to-r from-blue-900 to-blue-600 bg-clip-text text-transparent drop-shadow-white text-shadow-none">Cercle Scientifique</span> de la Faculté Polytechnique de Mons !
         </h1>
       </div>
     </section>
@@ -52,19 +55,8 @@ const comite = [
         <strong>Cercles fédérés</strong>, six <strong>Commissions</strong> et quatre
         <strong>Régionales</strong>.
       </p>
-
-      <ul>
-        <li><h3>Ses buts principaux sont :</h3></li>
-        <li>
-          - La représentation des étudiants Polytech auprès des instances
-          académiques
-        </li>
-        <li>
-          - L'organisation d'événements folkloriques, culturels,
-          philanthropiques, sportifs et festifs
-        </li>
-      </ul>
     </section>
+
     <section
       class="mx-auto max-w-5xl rounded-lg border-r-4 border-blue-900 bg-white font-medium shadow-box sm:flex"
     >
