@@ -9,10 +9,6 @@ const outils = [
   { id_outil: 3, nom: "Scie sauteuse", quantite_disponible: 1, image: null },
   { id_outil: 4, nom: "Marteau", quantite_disponible: 4, image: null },
 ];
-
-// Classes Tailwind des boutons (mêmes que le bouton « Site Fédé » de la nav)
-const boutonBleu  = "w-full rounded-lg border-2 border-blue-900 bg-blue-900 px-4 py-2 text-white transition duration-150 hover:bg-blue-50 hover:text-blue-900";
-const boutonBlanc = "w-full rounded-lg border-2 border-blue-900 bg-white px-4 py-2 text-blue-900 transition duration-150 hover:bg-blue-50";
 ---
 
 <Layout title="Emprunt d'outils">
@@ -33,7 +29,7 @@ const boutonBlanc = "w-full rounded-lg border-2 border-blue-900 bg-white px-4 py
           placeholder="Rechercher un outil..."
           class="w-full rounded-lg border-2 border-blue-900 px-4 py-2"
         />
-        <button type="button" class="rounded-lg border-2 border-blue-900 bg-blue-900 px-4 py-2 text-white">
+        <button type="button" class="bouton-bleu">
           Rechercher
         </button>
       </form>
@@ -87,10 +83,10 @@ const boutonBlanc = "w-full rounded-lg border-2 border-blue-900 bg-white px-4 py
         >
           <h2 class="text-xl">Mon panier (0)</h2>
           <p>Ton panier est vide.</p>
-          <button type="button" class={boutonBlanc}>
+          <button type="button" class="bouton-blanc w-full">
             Mettre à jour le panier
           </button>
-          <button type="button" class={boutonBleu}>
+          <button type="button" class="bouton-bleu w-full">
             Valider ma demande
           </button>
         </aside>

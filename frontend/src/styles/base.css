@@ -17,3 +17,15 @@
     @apply [overflow-clip-margin:unset];
   }
 }
+@layer components {
+  .bouton-bleu {
+    @apply rounded-lg border-2 border-blue-900 bg-blue-900 px-4 py-2 text-white transition duration-150 hover:bg-blue-50 hover:text-blue-900;
+  }
+  .bouton-blanc {
+    @apply rounded-lg border-2 border-blue-900 bg-white px-4 py-2 text-blue-900 transition duration-150 hover:bg-blue-50;
+  }
+  /* À ajouter à côté pour un bouton plus petit : class="bouton-bleu petit" */
+  .petit {
+    @apply px-3 py-1;
+  }
+}
