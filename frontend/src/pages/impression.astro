@@ -1,4 +1,3 @@
-
 ---
 import Layout from "@layouts/Layout.astro";
 ---
@@ -7,299 +6,110 @@ import Layout from "@layouts/Layout.astro";
   <main class="page">
 
     <!-- Titre principal de la page -->
-    <h1 class="text-center text-4xl font-semibold">
-      Réservez votre
-      <span class="text-rouge">impression 3D</span>
-      au Cercle Scientifique !
+    <h1 class="text-4xl font-semibold">
+      Impression 3D
     </h1>
-
-    <!-- Contenu principal de la page -->
 
     <div class="colonne">
 
-      <!-- Présentation du service d'impression 3D -->
-
+      <!-- Présentation du service -->
       <section class="encadre">
         <h2>Le service d'impression 3D</h2>
 
         <p>
           Le <strong>Cercle Scientifique</strong> met à disposition
           des étudiants une imprimante 3D permettant de réaliser
-          différents projets académiques ou personnels.
+          des projets académiques ou personnels.
         </p>
 
         <p>
-          Cette plateforme vous permet de réserver un créneau
-          d'utilisation de l'imprimante et de transmettre le
-          fichier que vous souhaitez imprimer.
+          Deux possibilités s'offrent à vous : réserver un créneau
+          afin de réaliser vous-même votre impression ou transmettre
+          votre fichier au comité du Cercle Scientifique.
         </p>
       </section>
 
-      <!-- Explication de la procédure de réservation -->
+      <!-- Les deux services proposés -->
+      <section class="space-y-4">
 
-      <section class="encadre-clair">
-        <h2>Comment réserver une impression ?</h2>
+        <h2>Comment souhaitez-vous imprimer ?</h2>
 
-        <p>
-          Pour effectuer une demande d'impression, veuillez suivre
-          les étapes suivantes :
-        </p>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 
-        <ol class="list-decimal space-y-2 pl-6">
-          <li>Sélectionner une date.</li>
-          <li>Choisir un créneau horaire.</li>
-          <li>Déposer le fichier à imprimer.</li>
-          <li>Envoyer votre demande de réservation.</li>
-        </ol>
-      </section>
+          <!-- Première possibilité : réserver un créneau -->
+          <article class="carte flex flex-col gap-4">
 
-      <!-- Formulaire de réservation -->
-      <!-- enctype permet de transmettre un fichier au serveur -->
+            <h3 class="text-rouge">
+              Réserver un créneau
+            </h3>
 
-      <form
-        id="formulaire-impression"
-        method="POST"
-        enctype="multipart/form-data"
-        class="space-y-4"
-      >
+            <p>
+              Réservez un créneau d'utilisation de l'imprimante
+              3D afin de réaliser vous-même votre impression
+              au local du Cercle Scientifique.
+            </p>
 
-        <!-- Première partie : calendrier et choix du créneau -->
+            <ul class="list-disc space-y-2 pl-5">
+              <li>Consulter les disponibilités de l'imprimante.</li>
+              <li>Réserver un créneau horaire.</li>
+              <li>Accéder à l'imprimante au local.</li>
+              <li>Réaliser votre impression en autonomie.</li>
+            </ul>
 
-        <section class="encadre">
-          <h2>Réserver un créneau</h2>
-
-          <p>
-            Sélectionnez la date et les heures auxquelles vous
-            souhaitez utiliser l'imprimante 3D.
-          </p>
-
-          <div class="carte space-y-4">
-
-            <!-- Calendrier permettant de sélectionner une date -->
-
-            <div class="flex flex-col gap-2">
-              <label for="date">
-                <strong>Date de réservation</strong>
-              </label>
-
-              <input
-                type="date"
-                id="date"
-                name="date"
-                required
-                class="w-full rounded-lg border border-noir/20 bg-white p-3"
-              />
-            </div>
-
-            <!-- Sélection des heures -->
-            <!-- Les deux champs sont côte à côte sur ordinateur -->
-
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-
-              <!-- Heure de début -->
-
-              <div class="flex flex-col gap-2">
-                <label for="heure-debut">
-                  <strong>Heure de début</strong>
-                </label>
-
-                <input
-                  type="time"
-                  id="heure-debut"
-                  name="heure-debut"
-                  required
-                  class="w-full rounded-lg border border-noir/20 bg-white p-3"
-                />
-              </div>
-
-              <!-- Heure de fin -->
-
-              <div class="flex flex-col gap-2">
-                <label for="heure-fin">
-                  <strong>Heure de fin</strong>
-                </label>
-
-                <input
-                  type="time"
-                  id="heure-fin"
-                  name="heure-fin"
-                  required
-                  class="w-full rounded-lg border border-noir/20 bg-white p-3"
-                />
-              </div>
-
-            </div>
-          </div>
-        </section>
-
-        <!-- Deuxième partie : dépôt du fichier -->
-
-        <section class="encadre">
-          <h2>Déposer votre fichier</h2>
-
-          <p>
-            Veuillez sélectionner le fichier contenant le modèle
-            3D que vous souhaitez imprimer.
-          </p>
-
-          <div class="carte space-y-4">
-
-            <!-- Zone de sélection du fichier -->
-            <!-- accept indique les extensions proposées -->
-
-            <label
-              for="fichier"
-              class="flex cursor-pointer flex-col items-center gap-3 rounded-lg border-2 border-dashed border-rouge/40 p-8 text-center duration-150 hover:bg-rouge-clair"
+            <!-- Lien vers la page de réservation -->
+            <a
+              href="/impression-reservation"
+              class="mt-auto rounded-lg bg-rouge px-6 py-3 text-center font-medium text-white duration-150 hover:bg-red-700"
             >
+              Réserver un créneau
+            </a>
 
-              <span class="text-xl font-medium text-rouge">
-                Sélectionner un fichier
-              </span>
+          </article>
 
-              <span class="text-sm text-slate-500">
-                Formats proposés : STL et 3MF
-              </span>
+          <!-- Deuxième possibilité : déposer un fichier -->
+          <article class="carte flex flex-col gap-4">
 
-              <input
-                type="file"
-                id="fichier"
-                name="fichier"
-                accept=".stl,.3mf"
-                required
-                class="w-full text-sm file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:bg-rouge file:px-4 file:py-2 file:text-white"
-              />
+            <h3 class="text-rouge">
+              Déposer un fichier
+            </h3>
 
-            </label>
+            <p>
+              Transmettez votre modèle 3D au comité du Cercle
+              Scientifique afin que celui-ci réalise
+              l'impression pour vous.
+            </p>
 
-            <!-- Informations complémentaires facultatives -->
+            <ul class="list-disc space-y-2 pl-5">
+              <li>Sélectionner votre fichier 3D.</li>
+              <li>Préciser vos demandes éventuelles.</li>
+              <li>Transmettre votre demande au comité.</li>
+              <li>Récupérer votre impression une fois réalisée.</li>
+            </ul>
 
-            <div class="flex flex-col gap-2">
-              <label for="commentaire">
-                <strong>Informations complémentaires</strong>
-              </label>
+            <!-- Lien vers la page de dépôt de fichier -->
+            <a
+              href="/impression-fichier"
+              class="mt-auto rounded-lg bg-rouge px-6 py-3 text-center font-medium text-white duration-150 hover:bg-red-700"
+            >
+              Déposer un fichier
+            </a>
 
-              <textarea
-                id="commentaire"
-                name="commentaire"
-                rows="4"
-                placeholder="Précisez vos éventuelles demandes concernant l'impression..."
-                class="w-full rounded-lg border border-noir/20 bg-white p-3"
-              ></textarea>
-            </div>
+          </article>
 
-          </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- Troisième partie : confirmation de la demande -->
+      <!-- Informations complémentaires -->
+      <section class="encadre-clair">
+        <h2>Besoin d'aide ?</h2>
 
-        <section class="encadre">
-          <h2>Confirmer votre demande</h2>
-
-          <p>
-            Veuillez vérifier les informations renseignées avant
-            d'envoyer votre demande de réservation.
-          </p>
-
-          <!-- Bouton permettant de soumettre le formulaire -->
-
-          <button
-            type="submit"
-            class="w-full rounded-lg bg-rouge px-6 py-3 font-medium text-white duration-150 hover:bg-red-700 sm:w-auto"
-          >
-            Envoyer ma demande
-          </button>
-
-          <!-- Zone permettant d'afficher un message à l'utilisateur -->
-
-          <p id="message" aria-live="polite"></p>
-
-        </section>
-
-      </form>
+        <p>
+          Si vous n'avez jamais utilisé d'imprimante 3D ou si
+          vous avez des questions concernant votre impression,
+          n'hésitez pas à contacter le comité du Cercle Scientifique.
+        </p>
+      </section>
 
     </div>
   </main>
 </Layout>
-
-<!-- Script exécuté dans le navigateur de l'utilisateur -->
-
-<script>
-
-  // Récupération des différents éléments du formulaire
-
-  const formulaire = document.querySelector<HTMLFormElement>(
-    "#formulaire-impression"
-  );
-
-  const date = document.querySelector<HTMLInputElement>("#date");
-
-  const heureDebut = document.querySelector<HTMLInputElement>(
-    "#heure-debut"
-  );
-
-  const heureFin = document.querySelector<HTMLInputElement>(
-    "#heure-fin"
-  );
-
-  const message = document.querySelector<HTMLParagraphElement>(
-    "#message"
-  );
-
-  // Vérification que les éléments existent bien dans la page
-
-  if (formulaire && date && heureDebut && heureFin && message) {
-
-    // Récupération de la date actuelle
-
-    const aujourdHui = new Date();
-
-    // Conversion de la date au format YYYY-MM-DD
-    // On utilise la date locale de l'utilisateur
-
-    const annee = aujourdHui.getFullYear();
-
-    const mois = String(
-      aujourdHui.getMonth() + 1
-    ).padStart(2, "0");
-
-    const jour = String(
-      aujourdHui.getDate()
-    ).padStart(2, "0");
-
-    // Interdiction de sélectionner une date passée
-
-    date.min = `${annee}-${mois}-${jour}`;
-
-    // Vérification du formulaire lors de son envoi
-
-    formulaire.addEventListener("submit", (event) => {
-
-      // Empêche temporairement l'envoi au serveur
-
-      event.preventDefault();
-
-      // Vérification des heures sélectionnées
-
-      if (heureFin.value <= heureDebut.value) {
-
-        message.textContent =
-          "L'heure de fin doit être supérieure à l'heure de début.";
-
-        message.className = "text-rouge font-medium";
-
-        return;
-      }
-
-      // Message temporaire pour tester le formulaire
-      // La réservation n'est pas encore enregistrée
-
-      message.textContent =
-        "Le formulaire est valide. L'enregistrement de la demande n'est pas encore connecté au serveur.";
-
-      message.className = "text-slate-600 font-medium";
-
-    });
-  }
-
-</script>
-

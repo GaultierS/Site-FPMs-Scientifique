@@ -1,0 +1,642 @@
+
+---
+import Layout from "@layouts/Layout.astro";
+---
+
+<Layout title="Réservation de l'imprimante 3D">
+  <main class="page">
+
+    <!-- Lien permettant de retourner à la page précédente -->
+    <a href="/impression" class="font-medium text-rouge">
+      ← Retour à l'impression 3D
+    </a>
+
+    <!-- Titre de la page -->
+    <h1 class="text-4xl font-semibold">
+      Réservation de l'imprimante 3D
+    </h1>
+
+    <!-- Calendrier de réservation -->
+    <section class="encadre">
+
+      <!-- Navigation entre les semaines -->
+      <div class="flex flex-wrap items-center justify-between gap-4">
+
+        <!-- Le titre sera actualisé par le script -->
+        <h2 id="titre-semaine"></h2>
+
+        <div class="flex flex-wrap gap-2">
+
+          <button
+            id="precedente"
+            type="button"
+            class="rounded-lg border-2 border-rouge px-6 py-2 font-medium text-rouge hover:bg-rouge-clair"
+          >
+            Précédente
+          </button>
+
+          <button
+            id="aujourdhui"
+            type="button"
+            class="rounded-lg bg-rouge px-6 py-2 font-medium text-white"
+          >
+            Aujourd'hui
+          </button>
+
+          <button
+            id="suivante"
+            type="button"
+            class="rounded-lg border-2 border-rouge px-6 py-2 font-medium text-rouge hover:bg-rouge-clair"
+          >
+            Suivante
+          </button>
+
+        </div>
+      </div>
+
+      <!-- Tableau représentant le calendrier -->
+      <!-- Le contenu est généré automatiquement par le script -->
+      <div class="overflow-x-auto">
+
+        <table class="w-full min-w-[700px] table-fixed border-collapse">
+
+          <!-- Les jours de la semaine -->
+          <thead id="jours-calendrier"></thead>
+
+          <!-- Les créneaux horaires -->
+          <tbody id="heures-calendrier"></tbody>
+
+        </table>
+
+      </div>
+
+      <!-- Légende du calendrier -->
+      <div class="flex flex-wrap gap-6 text-sm text-slate-600">
+
+        <div class="flex items-center gap-2">
+          <span class="h-4 w-4 rounded bg-rouge"></span>
+          Déjà réservé
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="h-4 w-4 rounded border border-slate-300 bg-white"></span>
+          Libre (simulation)
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="h-4 w-4 rounded bg-rouge-clair"></span>
+          Sélectionné
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="h-4 w-4 rounded bg-slate-200"></span>
+          Indisponible
+        </div>
+
+      </div>
+
+      <p class="text-sm text-slate-500">
+        Calendrier de démonstration : les disponibilités réelles
+        ne sont pas encore récupérées depuis le serveur.
+      </p>
+
+    </section>
+
+    <!-- Formulaire permettant de confirmer la réservation -->
+    <section class="encadre">
+
+      <h2>Votre réservation</h2>
+
+      <p>
+        Sélectionnez un créneau dans le calendrier ci-dessus,
+        puis indiquez la durée nécessaire à votre impression.
+      </p>
+
+      <form id="formulaire-reservation" class="space-y-4">
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+
+          <!-- Date sélectionnée automatiquement -->
+          <div class="flex flex-col gap-2">
+
+            <label for="date-selectionnee">
+              <strong>Date sélectionnée</strong>
+            </label>
+
+            <input
+              type="text"
+              id="date-selectionnee"
+              name="date"
+              readonly
+              placeholder="Choisir une date"
+              class="rounded-lg border border-slate-300 bg-slate-50 p-3"
+            />
+
+          </div>
+
+          <!-- Heure sélectionnée automatiquement -->
+          <div class="flex flex-col gap-2">
+
+            <label for="heure-selectionnee">
+              <strong>Heure de début</strong>
+            </label>
+
+            <input
+              type="text"
+              id="heure-selectionnee"
+              name="heure"
+              readonly
+              placeholder="Choisir une heure"
+              class="rounded-lg border border-slate-300 bg-slate-50 p-3"
+            />
+
+          </div>
+
+          <!-- Durée souhaitée pour l'impression -->
+          <div class="flex flex-col gap-2">
+
+            <label for="duree">
+              <strong>Durée en heures</strong>
+            </label>
+
+            <input
+              type="number"
+              id="duree"
+              name="duree"
+              min="1"
+              max="24"
+              step="1"
+              value="1"
+              required
+              class="rounded-lg border border-slate-300 bg-white p-3"
+            />
+
+          </div>
+
+        </div>
+
+        <!-- Informations facultatives concernant la réservation -->
+        <div class="flex flex-col gap-2">
+
+          <label for="commentaire">
+            <strong>Informations complémentaires</strong>
+          </label>
+
+          <textarea
+            id="commentaire"
+            name="commentaire"
+            rows="4"
+            placeholder="Précisez éventuellement les informations concernant votre réservation..."
+            class="rounded-lg border border-slate-300 bg-white p-3"
+          ></textarea>
+
+        </div>
+
+        <!-- Bouton de confirmation -->
+        <button
+          type="submit"
+          class="rounded-lg bg-rouge px-6 py-3 font-medium text-white hover:bg-red-700"
+        >
+          Confirmer ma réservation
+        </button>
+
+        <!-- Affichage des messages -->
+        <p id="message-reservation" aria-live="polite"></p>
+
+      </form>
+
+    </section>
+
+  </main>
+</Layout>
+
+<script>
+
+  // Fonction appelée lors du chargement de la page.
+  // astro:page-load permet aussi de gérer le ClientRouter du Layout.
+
+  document.addEventListener("astro:page-load", () => {
+
+    const titre = document.querySelector<HTMLElement>("#titre-semaine");
+    const jours = document.querySelector<HTMLElement>("#jours-calendrier");
+    const heures = document.querySelector<HTMLElement>("#heures-calendrier");
+
+    const precedente = document.querySelector<HTMLButtonElement>("#precedente");
+    const suivante = document.querySelector<HTMLButtonElement>("#suivante");
+    const aujourdhui = document.querySelector<HTMLButtonElement>("#aujourdhui");
+
+    const dateSelectionnee = document.querySelector<HTMLInputElement>("#date-selectionnee");
+    const heureSelectionnee = document.querySelector<HTMLInputElement>("#heure-selectionnee");
+    const duree = document.querySelector<HTMLInputElement>("#duree");
+
+    const formulaire = document.querySelector<HTMLFormElement>("#formulaire-reservation");
+    const message = document.querySelector<HTMLElement>("#message-reservation");
+
+    // Vérification que tous les éléments existent.
+
+    if (
+      !titre || !jours || !heures || !precedente ||
+      !suivante || !aujourdhui || !dateSelectionnee ||
+      !heureSelectionnee || !duree || !formulaire || !message
+    ) {
+      return;
+    }
+
+    // Évite d'initialiser plusieurs fois le même calendrier.
+
+    if (formulaire.dataset.initialise === "true") {
+      return;
+    }
+
+    formulaire.dataset.initialise = "true";
+
+    // Noms des jours affichés dans le calendrier.
+
+    const nomsJours = [
+      "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"
+    ];
+
+    // Liste des réservations existantes.
+    // Elle devra être récupérée depuis la base de données.
+    // Pour le moment, aucune réservation réelle n'est chargée.
+
+    const reservations: {
+      date: string;
+      debut: number;
+      fin: number;
+    }[] = [];
+
+    // Exemple de réservation pour tester le calendrier :
+    // { date: "2026-12-10", debut: 14, fin: 17 }
+    // Cela représente une réservation de 14h à 17h.
+
+    // Informations concernant le créneau choisi.
+
+    let selection: {
+      date: Date;
+      heure: number;
+    } | null = null;
+
+    // Fonction permettant d'obtenir le lundi d'une semaine.
+
+    function obtenirLundi(date: Date) {
+
+      const lundi = new Date(date);
+
+      const jour = lundi.getDay();
+
+      const difference = (jour + 6) % 7;
+
+      lundi.setDate(lundi.getDate() - difference);
+
+      lundi.setHours(0, 0, 0, 0);
+
+      return lundi;
+    }
+
+    // La semaine affichée initialement est la semaine actuelle.
+
+    let lundi = obtenirLundi(new Date());
+
+    // Conversion d'une date au format YYYY-MM-DD.
+
+    function formaterDate(date: Date) {
+
+      const annee = date.getFullYear();
+
+      const mois = String(date.getMonth() + 1).padStart(2, "0");
+
+      const jour = String(date.getDate()).padStart(2, "0");
+
+      return `${annee}-${mois}-${jour}`;
+    }
+
+    // Vérification si un créneau est déjà réservé.
+
+    function estReserve(date: Date, heure: number) {
+
+      return reservations.some((reservation) => {
+
+        return reservation.date === formaterDate(date)
+          && heure >= reservation.debut
+          && heure < reservation.fin;
+
+      });
+    }
+
+    // Vérification si un créneau est déjà passé.
+
+    function estPasse(date: Date, heure: number) {
+
+      const creneau = new Date(date);
+
+      creneau.setHours(heure, 0, 0, 0);
+
+      return creneau < new Date();
+    }
+
+    // Fonction principale permettant de générer le calendrier.
+
+    function afficherCalendrier() {
+
+      if (!titre || !jours || !heures || !duree) {
+        return;
+      }
+
+      // Calcul du dernier jour de la semaine.
+
+      const dimanche = new Date(lundi);
+
+      dimanche.setDate(dimanche.getDate() + 6);
+
+      // Mise à jour du titre de la semaine.
+
+      titre.textContent =
+        "Semaine du " +
+        lundi.toLocaleDateString("fr-BE", {
+          day: "numeric",
+          month: "short"
+        }) +
+        " au " +
+        dimanche.toLocaleDateString("fr-BE", {
+          day: "numeric",
+          month: "short"
+        });
+
+      // Suppression du contenu de l'ancien calendrier.
+
+      jours.innerHTML = "";
+      heures.innerHTML = "";
+
+      // Création des sept dates de la semaine.
+
+      const dates = [];
+
+      for (let i = 0; i < 7; i++) {
+
+        const date = new Date(lundi);
+
+        date.setDate(lundi.getDate() + i);
+
+        dates.push(date);
+      }
+
+      // Création de la ligne contenant les jours.
+
+      const ligneJours = document.createElement("tr");
+
+      // Première colonne vide réservée aux heures.
+
+      const vide = document.createElement("th");
+
+      vide.className = "w-16";
+
+      ligneJours.appendChild(vide);
+
+      // Ajout des sept jours de la semaine.
+
+      for (let i = 0; i < 7; i++) {
+
+        const cellule = document.createElement("th");
+
+        cellule.className = "p-3 text-center text-slate-600";
+
+        const nom = document.createElement("div");
+
+        nom.textContent = nomsJours[i];
+
+        const numero = document.createElement("div");
+
+        numero.textContent = String(dates[i].getDate());
+
+        // Mise en évidence du jour actuel.
+
+        if (
+          formaterDate(dates[i]) === formaterDate(new Date())
+        ) {
+
+          nom.className = "text-rouge";
+
+          numero.className =
+            "mx-auto w-fit rounded-full bg-rouge px-3 text-white";
+        }
+
+        cellule.appendChild(nom);
+        cellule.appendChild(numero);
+
+        ligneJours.appendChild(cellule);
+      }
+
+      jours.appendChild(ligneJours);
+
+      // Création des 24 lignes correspondant aux heures.
+
+      for (let heure = 0; heure < 24; heure++) {
+
+        const ligne = document.createElement("tr");
+
+        // Première cellule contenant l'heure.
+
+        const celluleHeure = document.createElement("td");
+
+        celluleHeure.textContent = `${heure}h`;
+
+        celluleHeure.className =
+          "pr-2 text-right text-sm text-slate-500";
+
+        ligne.appendChild(celluleHeure);
+
+        // Création d'un créneau pour chaque jour.
+
+        for (const date of dates) {
+
+          const cellule = document.createElement("td");
+
+          cellule.className = "border border-slate-200";
+
+          const bouton = document.createElement("button");
+
+          bouton.type = "button";
+
+          bouton.className =
+            "block h-8 w-full duration-150";
+
+          bouton.setAttribute(
+            "aria-label",
+            `${formaterDate(date)} à ${heure}h`
+          );
+
+          // Cas 1 : le créneau est déjà réservé.
+
+          if (estReserve(date, heure)) {
+
+            bouton.className += " bg-rouge";
+
+            bouton.disabled = true;
+
+          // Cas 2 : le créneau est passé.
+
+          } else if (estPasse(date, heure)) {
+
+            bouton.className += " bg-slate-200";
+
+            bouton.disabled = true;
+
+          // Cas 3 : le créneau fait partie de la sélection.
+
+          } else if (
+            selection &&
+            formaterDate(selection.date) === formaterDate(date) &&
+            heure >= selection.heure &&
+            heure < selection.heure + Number(duree.value)
+          ) {
+
+            bouton.className += " bg-rouge-clair";
+
+          // Cas 4 : le créneau est libre dans la simulation.
+
+          } else {
+
+            bouton.className +=
+              " bg-white hover:bg-rouge-clair";
+          }
+
+          // Lorsqu'un utilisateur clique sur un créneau.
+
+          bouton.addEventListener("click", () => {
+
+            selection = {
+              date: new Date(date),
+              heure: heure
+            };
+
+            if (dateSelectionnee && heureSelectionnee) {
+
+              dateSelectionnee.value = formaterDate(date);
+
+              heureSelectionnee.value =
+                String(heure).padStart(2, "0") + ":00";
+            }
+
+            if (message) {
+              message.textContent = "";
+            }
+
+            afficherCalendrier();
+          });
+
+          cellule.appendChild(bouton);
+
+          ligne.appendChild(cellule);
+        }
+
+        heures.appendChild(ligne);
+      }
+    }
+
+    // Bouton permettant de revenir à la semaine précédente.
+
+    precedente.addEventListener("click", () => {
+
+      lundi.setDate(lundi.getDate() - 7);
+
+      afficherCalendrier();
+    });
+
+    // Bouton permettant de passer à la semaine suivante.
+
+    suivante.addEventListener("click", () => {
+
+      lundi.setDate(lundi.getDate() + 7);
+
+      afficherCalendrier();
+    });
+
+    // Bouton permettant de revenir à la semaine actuelle.
+
+    aujourdhui.addEventListener("click", () => {
+
+      lundi = obtenirLundi(new Date());
+
+      afficherCalendrier();
+    });
+
+    // Actualisation du calendrier lorsque la durée est modifiée.
+
+    duree.addEventListener("input", () => {
+
+      message.textContent = "";
+
+      afficherCalendrier();
+    });
+
+    // Vérification de la réservation avant son enregistrement.
+
+    formulaire.addEventListener("submit", (event) => {
+
+      // L'envoi au serveur sera ajouté ultérieurement.
+
+      event.preventDefault();
+
+      message.className = "font-medium text-rouge";
+
+      // Vérification qu'un créneau a bien été sélectionné.
+
+      if (!selection) {
+
+        message.textContent =
+          "Veuillez sélectionner un créneau.";
+
+        return;
+      }
+
+      const nombreHeures = Number(duree.value);
+
+      const heureFin = selection.heure + nombreHeures;
+
+      // Vérification de la durée.
+
+      if (
+        !Number.isInteger(nombreHeures) ||
+        nombreHeures < 1 ||
+        heureFin > 24
+      ) {
+
+        message.textContent =
+          "Veuillez sélectionner une durée valide ne dépassant pas la journée.";
+
+        return;
+      }
+
+      // Vérification que chaque heure demandée est disponible.
+
+      for (let h = selection.heure; h < heureFin; h++) {
+
+        if (
+          estReserve(selection.date, h) ||
+          estPasse(selection.date, h)
+        ) {
+
+          message.textContent =
+            "Une partie du créneau sélectionné est indisponible.";
+
+          return;
+        }
+      }
+
+      // Message temporaire avant la connexion au backend.
+
+      message.className = "font-medium text-slate-600";
+
+      message.textContent =
+        "Le créneau sélectionné est valide. La réservation n'est pas encore enregistrée sur le serveur.";
+
+    });
+
+    // Premier affichage du calendrier lors du chargement.
+
+    afficherCalendrier();
+
+  });
+
+</script>
