@@ -2,9 +2,18 @@
 import { Image } from "astro:assets";
 
 import Layout from "@layouts/Layout.astro";
+import Grid from "@components/Grid.astro";
 
 import local from "@assets/local.jpg";
 import comitePhoto from "@assets/comite.webp";
+
+// Les cartes de la grille : un titre, la page où mène le clic, une image
+// (pour l'instant la photo du local partout, à remplacer par de vraies photos)
+const services = [
+  { name: "Emprunt d'outils", href: "/emprunt", image: local },
+  { name: "Réservation du local", href: "/local", image: local },
+  { name: "Impressions 3D", href: "/impression", image: local },
+];
 
 const comite = [
   { role: "Président", name: "Antonin Meunier" },
@@ -65,6 +74,9 @@ const comite = [
         </li>
       </ul>
     </section>
+    <div class="mx-auto max-w-5xl">
+      <Grid title="Nos services" list={services} />
+    </div>
     <section
       class="mx-auto max-w-5xl rounded-lg border-r-4 border-blue-900 bg-white font-medium shadow-box sm:flex"
     >
