@@ -7,8 +7,10 @@ const navItems = [
   { title: "Réservation du local", href: "/local" },
   { title: "Impressions", href: "/imprimante" },
   { title: "Emprunt d'outils", href: "/emprunt" },
-  { title: "Site Fédé", href: "https://fede.fpms.ac.be" },
 ];
+
+// cookie posé par login.php : vide si personne n'est connecté
+const idSso = Astro.cookies.get("id_sso")?.value;
 ---
 
 <header class="sticky top-0 z-20 bg-white font-semibold text-noir">
@@ -30,24 +32,22 @@ const navItems = [
       {
         navItems.map((navItem) => (
           <li class="mx-auto flex items-center justify-center">
-            {navItem.title === "Site Fédé" ? (
-              <a
-                class="bouton-rouge"
-                href={navItem.href}
-              >
-                {navItem.title}
-              </a>
-            ) : (
-              <a
-                class="relative px-1 py-1 after:absolute after:bottom-0 after:left-0 after:z-50 after:h-[3px] after:w-0 after:rounded-full after:bg-rouge after:duration-500 hover:after:w-full"
-                href={navItem.href}
-              >
-                {navItem.title}
-              </a>
-            )}
+            <a
+              class="relative px-1 py-1 after:absolute after:bottom-0 after:left-0 after:z-50 after:h-[3px] after:w-0 after:rounded-full after:bg-rouge after:duration-500 hover:after:w-full"
+              href={navItem.href}
+            >
+              {navItem.title}
+            </a>
           </li>
         ))
       }
+      <li class="mx-auto flex items-center justify-center">
+        {idSso ? (
+          <a class="bouton-blanc" href="/connexion">{idSso}</a>
+        ) : (
+          <a class="bouton-rouge" href="/connexion">Connexion</a>
+        )}
+      </li>
     </ul>
     <button id="menu-toggle" class="focus:outline-none lg:hidden">
       <svg
@@ -92,25 +92,23 @@ const navItems = [
         navItems.map((navItem) => (
           <li class="flex flex-col space-y-4">
             <div class="inline-flex">
-              {navItem.title === "Devenir membre" ? (
-                <a
-                  class="bouton-rouge"
-                  href={navItem.href}
-                >
-                  {navItem.title}
-                </a>
-              ) : (
-                <a
-                  class="relative px-1 py-1 after:absolute after:bottom-0 after:left-0 after:z-50 after:h-[3px] after:w-0 after:rounded-full after:bg-rouge after:duration-500 hover:after:w-full"
-                  href={navItem.href}
-                >
-                  {navItem.title}
-                </a>
-              )}
+              <a
+                class="relative px-1 py-1 after:absolute after:bottom-0 after:left-0 after:z-50 after:h-[3px] after:w-0 after:rounded-full after:bg-rouge after:duration-500 hover:after:w-full"
+                href={navItem.href}
+              >
+                {navItem.title}
+              </a>
             </div>
           </li>
         ))
       }
+      <li class="flex flex-col gap-2">
+        {idSso ? (
+          <a class="bouton-blanc text-center" href="/connexion">{idSso}</a>
+        ) : (
+          <a class="bouton-rouge text-center" href="/connexion">Connexion</a>
+        )}
+      </li>
     </ul>
   </div>
 </header>
