@@ -1,9 +1,12 @@
 ---
 // src/components/ChoixCreneau.astro
 //
-// Les champs "Début" et "Fin" de la réservation, exactement comme dans la page
-// d'impression d'Elisa. Seul ajout : cliquer (ou glisser) dans le
-// <Calendrier ... selection /> de la même ressource remplit ces deux champs.
+// Champs "Début" et "Fin" de la réservation :
+//   - le JOUR avec le calendrier du navigateur (<input type="date"> : celui de Mac, Windows, Chrome...)
+//   - l'HEURE avec notre petit sélecteur : colonne des heures + colonne des minutes (par quart d'heure)
+//
+// Cliquer (ou glisser) dans le <Calendrier ... selection /> de la même ressource
+// remplit aussi ces champs.
 //
 // À placer DANS un <form>. Envoie debut et fin (ex: "2026-12-11T14:15").
 //   <ChoixCreneau type="local" id={1} />
@@ -13,57 +16,228 @@ interface Props {
   id: number;
 }
 const { type, id } = Astro.props;
+
+const champs = [
+  { nom: "debut", titre: "Début de la réservation" },
+  { nom: "fin", titre: "Fin de la réservation" },
+];
+
+// on ne peut pas choisir un jour passé dans le calendrier du navigateur
+const pad = (n: number) => String(n).padStart(2, "0");
+const auj = new Date();
+const aujourdhui = `${auj.getFullYear()}-${pad(auj.getMonth() + 1)}-${pad(auj.getDate())}`;
+
+const heures = Array.from({ length: 24 }, (_, h) => h);
+const minutes = [0, 15, 30, 45];
 ---
 
-<div data-choix-creneau data-type={type} data-id={id} class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+<div data-choix-creneau data-type={type} data-id={id} class="space-y-2">
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    {champs.map((c) => (
+      <div class="flex flex-col gap-2" data-champ={c.nom}>
+        <span><strong>{c.titre}</strong></span>
 
-  <!-- Date et heure de début -->
-  <div class="flex flex-col gap-2">
-    <label for="debut">
-      <strong>Début de la réservation</strong>
-    </label>
+        <div class="flex gap-2">
+          <!-- Jour : calendrier du navigateur -->
+          <input
+            type="date"
+            data-date
+            min={aujourdhui}
+            aria-label={`${c.titre} : jour`}
+            class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white p-3"
+          />
 
-    <input
-      type="datetime-local"
-      id="debut"
-      name="debut"
-      required
-      class="rounded-lg border border-slate-300 bg-white p-3"
-    />
+          <!-- Heure : notre sélecteur (heures + minutes) -->
+          <div class="relative">
+            <button
+              type="button"
+              data-ouvrir
+              aria-haspopup="dialog"
+              aria-label={`${c.titre} : heure`}
+              class="flex h-full items-center gap-2 rounded-lg border border-slate-300 bg-white px-3"
+            >
+              <span data-affichage class="text-slate-500">--:--</span>
+              <!-- petite icône horloge -->
+              <svg class="h-4 w-4 text-noir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+            </button>
+
+            <div
+              data-popup
+              role="dialog"
+              class="absolute right-0 top-full z-30 mt-1 hidden rounded-lg border border-slate-200 bg-white text-sm shadow-lg"
+            >
+              <div class="flex">
+                <div data-heures class="flex h-64 w-14 flex-col gap-1 overflow-y-auto p-1">
+                  {heures.map((h) => (
+                    <button type="button" data-heure={h} class="rounded py-1 hover:bg-slate-100">{pad(h)}</button>
+                  ))}
+                </div>
+                <div data-minutes class="flex h-64 w-14 flex-col gap-1 overflow-y-auto border-l border-slate-200 p-1">
+                  {minutes.map((m) => (
+                    <button type="button" data-minute={m} class="rounded py-1 hover:bg-slate-100">{pad(m)}</button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Valeur envoyée au PHP : "2026-12-11T14:15" -->
+        <input type="hidden" id={c.nom} name={c.nom} />
+      </div>
+    ))}
   </div>
 
-  <!-- Date et heure de fin -->
-  <div class="flex flex-col gap-2">
-    <label for="fin">
-      <strong>Fin de la réservation</strong>
-    </label>
-
-    <input
-      type="datetime-local"
-      id="fin"
-      name="fin"
-      required
-      class="rounded-lg border border-slate-300 bg-white p-3"
-    />
-  </div>
-
+  <p data-erreur class="font-medium text-rouge" aria-live="polite"></p>
 </div>
 
 <script>
   const pad = (n: number) => String(n).padStart(2, "0");
-  // Date -> "2026-12-11T14:15" (format des champs datetime-local)
-  const versChamp = (d: Date) =>
-    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const cleJour = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const CHOISI = ["bg-rouge", "text-white", "hover:bg-rouge"];
 
-  // Clic dans le calendrier : on remplit les champs "Début" et "Fin" de la même ressource.
-  // (On ne touche aux champs QUE à ce moment-là : le reste du temps, ils sont libres.)
-  document.addEventListener("creneau-choisi", (e) => {
-    const c = (e as CustomEvent).detail as { type: string; id: number; debut: Date; fin: Date };
-    const root = document.querySelector<HTMLElement>(
-      `[data-choix-creneau][data-type="${c.type}"][data-id="${c.id}"]`,
+  // Un champ (début ou fin) : jour (navigateur) + heure (notre sélecteur)
+  function creerChamp(boite: HTMLElement, quandChange: () => void) {
+    const date = boite.querySelector<HTMLInputElement>("[data-date]")!;
+    const bouton = boite.querySelector<HTMLButtonElement>("[data-ouvrir]")!;
+    const affichage = boite.querySelector<HTMLElement>("[data-affichage]")!;
+    const popup = boite.querySelector<HTMLElement>("[data-popup]")!;
+    const colHeures = boite.querySelector<HTMLElement>("[data-heures]")!;
+    const cache = boite.querySelector<HTMLInputElement>("input[type=hidden]")!;
+
+    let heure: number | null = null;
+    let minute: number | null = null;
+
+    // Affiche le choix + remplit le champ caché
+    function mettreAJour() {
+      affichage.textContent = `${heure === null ? "--" : pad(heure)}:${minute === null ? "--" : pad(minute)}`;
+      affichage.className = heure === null ? "text-slate-500" : "text-noir";
+      boite.querySelectorAll<HTMLElement>("[data-heure]").forEach((b) =>
+        CHOISI.forEach((c) => b.classList.toggle(c, Number(b.dataset.heure) === heure)),
+      );
+      boite.querySelectorAll<HTMLElement>("[data-minute]").forEach((b) =>
+        CHOISI.forEach((c) => b.classList.toggle(c, Number(b.dataset.minute) === minute)),
+      );
+      cache.value = date.value && heure !== null && minute !== null
+        ? `${date.value}T${pad(heure)}:${pad(minute)}`
+        : "";
+      quandChange();
+    }
+
+    // Clic sur une heure ou une minute
+    boite.querySelectorAll<HTMLElement>("[data-heure]").forEach((b) =>
+      b.addEventListener("click", () => {
+        heure = Number(b.dataset.heure);
+        if (minute === null) minute = 0;
+        mettreAJour();
+      }),
     );
-    if (!root) return;
-    root.querySelector<HTMLInputElement>("[name=debut]")!.value = versChamp(c.debut);
-    root.querySelector<HTMLInputElement>("[name=fin]")!.value = versChamp(c.fin);
+    boite.querySelectorAll<HTMLElement>("[data-minute]").forEach((b) =>
+      b.addEventListener("click", () => {
+        minute = Number(b.dataset.minute);
+        if (heure === null) heure = 8;
+        mettreAJour();
+        popup.classList.add("hidden"); // heure complète : on ferme
+      }),
+    );
+    date.addEventListener("change", mettreAJour);
+
+    // Ouvrir / fermer le sélecteur d'heure
+    bouton.addEventListener("click", () => {
+      const ouvert = !popup.classList.contains("hidden");
+      document.querySelectorAll("[data-choix-creneau] [data-popup]").forEach((p) => p.classList.add("hidden"));
+      if (!ouvert) {
+        popup.classList.remove("hidden");
+        // l'heure choisie (ou 8 h) visible dans la colonne
+        const cible = colHeures.querySelector<HTMLElement>(`[data-heure="${heure ?? 8}"]`);
+        if (cible) colHeures.scrollTop = cible.offsetTop - 4;
+      }
+    });
+
+    return {
+      boite,
+      fermer: () => popup.classList.add("hidden"),
+      valeur: () => cache.value,
+      jour: () => date.value,
+      // Remplir depuis une Date (clic dans la grille de la semaine)
+      fixer(d: Date) {
+        date.value = cleJour(d);
+        heure = d.getHours();
+        minute = d.getMinutes();
+        mettreAJour();
+      },
+      // Mettre un jour seulement s'il est vide (pour la fin)
+      proposerJour(j: string) {
+        if (!date.value && j) {
+          date.value = j;
+          mettreAJour();
+        }
+      },
+    };
+  }
+
+  function initialiser(root: HTMLElement) {
+    if (root.dataset.pret === "1") return; // évite un double branchement
+    root.dataset.pret = "1";
+
+    const type = root.dataset.type!;
+    const id = Number(root.dataset.id);
+    const erreur = root.querySelector<HTMLElement>("[data-erreur]")!;
+
+    // À chaque changement : la fin prend le même jour que le début si elle n'en a pas,
+    // et si tout est rempli, on montre le créneau dans la grille de la semaine
+    const quandChange = () => {
+      erreur.textContent = "";
+      fin.proposerJour(debut.jour());
+      const d = debut.valeur();
+      const f = fin.valeur();
+      if (d && f && new Date(f) > new Date(d)) {
+        document.dispatchEvent(
+          new CustomEvent("afficher-creneau", {
+            detail: { type, id, debut: new Date(d), fin: new Date(f) },
+          }),
+        );
+      }
+    };
+    const debut = creerChamp(root.querySelector<HTMLElement>("[data-champ=debut]")!, quandChange);
+    const fin = creerChamp(root.querySelector<HTMLElement>("[data-champ=fin]")!, quandChange);
+
+    // Clic dans la grille de la semaine de la même ressource : on remplit les deux champs
+    document.addEventListener("creneau-choisi", (e) => {
+      if (!root.isConnected) return; // composant d'une ancienne page
+      const c = (e as CustomEvent).detail as { type: string; id: number; debut: Date; fin: Date };
+      if (c.type !== type || c.id !== id) return;
+      debut.fixer(c.debut);
+      fin.fixer(c.fin);
+    });
+
+    // Clic ailleurs ou touche Échap : on ferme le sélecteur d'heure
+    document.addEventListener("pointerdown", (e) => {
+      for (const s of [debut, fin]) if (!s.boite.contains(e.target as Node)) s.fermer();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") [debut, fin].forEach((s) => s.fermer());
+    });
+
+    // Les champs cachés ne sont pas vérifiés par le navigateur : on le fait nous-mêmes
+    root.closest("form")?.addEventListener(
+      "submit",
+      (e) => {
+        if (!debut.valeur() || !fin.valeur()) {
+          e.preventDefault();
+          e.stopImmediatePropagation(); // les autres vérifications n'ont pas besoin de tourner
+          erreur.textContent = "Choisissez le jour et l'heure de début et de fin.";
+        }
+      },
+      true, // avant les autres scripts de la page
+    );
+  }
+
+  // astro:page-load : premier chargement ET après chaque navigation (<ClientRouter />)
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>("[data-choix-creneau]").forEach(initialiser);
   });
 </script>

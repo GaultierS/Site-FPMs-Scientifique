@@ -3,7 +3,7 @@
 // Page des admins : valider les premières réservations du local (après la formation)
 import Layout from "@layouts/Layout.astro";
 
-const API = import.meta.env.PUBLIC_API_URL;
+const API = "http://localhost:8000"; // backend PHP (Docker), comme dans les autres pages
 
 type Demande = {
   id_reservation: number;
