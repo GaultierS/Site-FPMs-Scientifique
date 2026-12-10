@@ -55,7 +55,7 @@ FICHIERS FINIS A NE PLUS TOUCHER : (ces dossiers sont conformes au cours donc s'
 - backend/connexion.php
 - backend/compte/login.php
 - backend/compte/logout.php
-- backend/emprunts/outils.php
-- backend/emprunts/valider_panier.php
+- backend/emprunts/outils_bd.php
+- backend/emprunts/confirmer_panier.php
 
 - frontend/src/pages/index.astro

@@ -1,5 +1,5 @@
 <?php
-// mes_demandes.php :
+// mes_demandes_bd.php :
 // permet d'afficher tous les paniers commandé en bas de la pages d'emprunt
 
 session_start();
