@@ -1,0 +1,55 @@
+<?php
+// confirmer_reservation.php :
+// reçoit le créneau choisi sur la page du local et l'enregistre s'il est libre
+
+session_start(); // récupérer la session en cours
+require '../connexion.php';
+
+$id_sso = $_SESSION['id_sso'];
+
+// les champs du formulaire
+$debut = $_POST['debut'];
+$fin = $_POST['fin'];
+$groupe = $_POST['groupe'];
+$commentaire = $_POST['commentaire'];
+
+// les heures du formulaire sont en heure belge, on en fait des timestamps
+$debut_sql = "CAST(:debut AS timestamp) AT TIME ZONE 'Europe/Brussels'";
+$fin_sql = "CAST(:fin AS timestamp) AT TIME ZONE 'Europe/Brussels'";
+
+// try/catch : si erreur, anulle tout et renvoie sur la page avec un message d'erreur
+try {
+    // pas de réservation dans le passé
+    $sql = "SELECT $debut_sql < now()";
+    $requete = $base->prepare($sql);
+    $requete->execute(['debut' => $debut]);
+    if ($requete->fetchColumn()) { // si on en a un, c'est que le créneau est dans le passé
+        throw new Exception();
+    }
+
+    // le créneau ne doit toucher aucune réservation
+    // deux créneaux se chevauchent si chacun commence avant que l'autre finisse
+    $sql = "SELECT COUNT(*) FROM scientifique.reservation
+            WHERE id_local = 1 AND statut <> 'refusee'
+              AND debut < $fin_sql AND fin > $debut_sql";
+    $requete = $base->prepare($sql);
+    $requete->execute(['debut' => $debut, 'fin' => $fin]);
+    if ($requete->fetchColumn() > 0) { // il faut qu'il n'y en ai pas, donc > 0 = erreur
+        throw new Exception();
+    }
+
+    // On enregistre la réservation (si la fin est avant le début, c'est la table qui refuse et qui envoie l'exception)
+    $sql = "INSERT INTO scientifique.reservation (id_sso, id_local, debut, fin, groupe, commentaire, statut)
+            VALUES (:id_sso, 1, $debut_sql, $fin_sql, :groupe, :commentaire, 'acceptee')";
+    $requete = $base->prepare($sql);
+    $requete->execute(['id_sso' => $id_sso, 'debut' => $debut, 'fin' => $fin,
+                       'groupe' => $groupe, 'commentaire' => $commentaire]);
+
+    header('Location: /local?ok=1');
+}
+// créneau passé, chevauchement ou fin avant début
+// meme fonctionnement pour ok et erreur que pour les emprunts d'outils
+catch (Exception $e) {
+    header('Location: /local?erreur=1');
+}
+?>

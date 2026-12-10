@@ -13,11 +13,11 @@ const ok = Astro.url.searchParams.get("ok");
 const erreur = Astro.url.searchParams.get("erreur");
 
 // on recup les outils present dans la BD
-const reponseOutils = await fetch("http://localhost:8000/emprunts/outils_bd.php?recherche=" + encodeURIComponent(recherche));
+const reponseOutils = await fetch("http://localhost:8000/emprunt/outils_bd.php?recherche=" + encodeURIComponent(recherche));
 const outils = await reponseOutils.json();
 
 // on récupère les anciens paniers de l'utilisateur
-const reponseDemandes = await fetch("http://localhost:8000/emprunts/mes_demandes_bd.php", {
+const reponseDemandes = await fetch("http://localhost:8000/emprunt/mes_demandes_bd.php", {
   headers: { cookie: Astro.request.headers.get("cookie") ?? "" },
 });
 const demandes = await reponseDemandes.json();
@@ -45,7 +45,7 @@ const demandes = await reponseDemandes.json();
       </form>
 
       <!-- les outils à gauche et le aside pour la demande à droite -->
-      <form id="formulaire-demande" method="POST" action="/php/emprunts/confirmer_demande.php" class="grid gap-6 lg:grid-cols-[1fr_18rem]">
+      <form id="formulaire-demande" method="POST" action="/php/emprunt/confirmer_demande.php" class="grid gap-6 lg:grid-cols-[1fr_18rem]">
         <ul class="grille">
           {outils.map((outil: any) => (
             <li class="carte-image">
