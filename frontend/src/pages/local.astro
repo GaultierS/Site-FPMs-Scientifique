@@ -1,17 +1,182 @@
 ---
 // src/pages/local.astro
+// Même page que la réservation de l'imprimante 3D d'Elisa (impression-reservation.astro),
+// mais pour le local, et reliée à la base de données (backend/local/reserver.php).
+
+// Importation du Layout commun à toutes les pages
 import Layout from "@layouts/Layout.astro";
+
+// Importation du calendrier commun
 import Calendrier from "@components/Calendrier.astro";
 
-// pas connecté : on part directement sur la page de connexion
+// Champs Début / Fin d'Elisa, remplis automatiquement par un clic dans le calendrier
+import ChoixCreneau from "@components/ChoixCreneau.astro";
+
+// pas connecté : on part directement sur la page de connexion (ajouté par Gaultier)
 if (!Astro.cookies.get("id_sso")) {
   return Astro.redirect("/connexion");
 }
+
+const API = "http://localhost:8000"; // backend PHP (Docker), comme dans les autres pages
+
+// local/reserver.php nous renvoie ici avec ?ok=... ou ?erreur=...
+const ok = Astro.url.searchParams.get("ok");
+const erreur = Astro.url.searchParams.get("erreur");
+const messages: Record<string, string> = {
+  acceptee: "Votre réservation est confirmée.",
+  en_attente:
+    "Votre demande a bien été envoyée. Comme c'est votre première réservation, un responsable doit d'abord vous donner une courte formation, puis valider votre demande.",
+  connexion: "Vous devez être connecté pour réserver.",
+  dates: "La fin doit être postérieure au début de la réservation.",
+  passe: "Vous ne pouvez pas réserver un créneau passé.",
+  occupe: "Ce créneau est déjà réservé.",
+};
+const retour = ok ? messages[ok] : erreur ? (messages[erreur] ?? "Une erreur est survenue.") : "";
 ---
 
 <Layout title="Réservation du local">
   <main class="page">
+
     <h1>Réservation du local</h1>
-    <Calendrier type="local" id={1} />
+
+    <!-- Présentation du service -->
+    <section class="encadre">
+      <h2>Réserver un créneau</h2>
+
+      <p>
+        Consultez les disponibilités du local du Cercle Scientifique
+        et sélectionnez un créneau directement dans le calendrier
+        (cliquez, ou glissez pour choisir la durée).
+      </p>
+
+      <p>
+        <strong>Première réservation ?</strong> Elle sera validée par un
+        responsable après une courte formation au local. Ensuite, vos
+        réservations seront acceptées directement.
+      </p>
+    </section>
+
+    <!-- Réutilisation du calendrier commun -->
+    <!-- type indique que la ressource est le local -->
+    <!-- id correspond à l'identifiant du local -->
+    <!-- selection : on peut cliquer / glisser dans le calendrier pour choisir -->
+
+    <Calendrier type="local" id={1} selection />
+
+    <!-- Formulaire de réservation -->
+    <section class="encadre">
+
+      <h2>Votre réservation</h2>
+
+      <p>
+        Indiquez les dates et heures auxquelles vous
+        souhaitez utiliser le local.
+      </p>
+
+      <form
+        id="formulaire-reservation"
+        method="POST"
+        action={`${API}/local/reserver.php`}
+        class="space-y-4"
+      >
+
+        <!-- Début et fin de la réservation (champs d'Elisa) -->
+        <ChoixCreneau type="local" id={1} />
+
+        <!-- Groupe facultatif -->
+        <div class="flex flex-col gap-2">
+          <label for="groupe">
+            <strong>Groupe</strong> (facultatif)
+          </label>
+
+          <input
+            id="groupe"
+            name="groupe"
+            class="rounded-lg border border-slate-300 bg-white p-3"
+          />
+        </div>
+
+        <!-- Informations complémentaires facultatives -->
+        <div class="flex flex-col gap-2">
+          <label for="commentaire">
+            <strong>Informations complémentaires</strong>
+          </label>
+
+          <textarea
+            id="commentaire"
+            name="commentaire"
+            rows="4"
+            placeholder="Précisez éventuellement ce que vous comptez faire au local..."
+            class="rounded-lg border border-slate-300 bg-white p-3"
+          ></textarea>
+        </div>
+
+        <!-- Bouton utilisant le style commun du site -->
+        <button type="submit" class="bouton-rouge">
+          Confirmer ma réservation
+        </button>
+
+        <!-- Affichage des messages (vérification + réponse du serveur) -->
+        <p id="message-reservation" class="font-medium text-rouge" aria-live="polite">{retour}</p>
+
+      </form>
+
+    </section>
+
   </main>
 </Layout>
+
+<script>
+
+  // Même vérification que sur la page d'Elisa, mais si tout est bon,
+  // le formulaire part vraiment vers le PHP (qui revérifie tout).
+  document.addEventListener("astro:page-load", () => {
+
+    // Récupération des éléments du formulaire
+    const formulaire = document.querySelector<HTMLFormElement>(
+      "#formulaire-reservation"
+    );
+
+    const debut = document.querySelector<HTMLInputElement>("#debut");
+
+    const fin = document.querySelector<HTMLInputElement>("#fin");
+
+    const message = document.querySelector<HTMLElement>(
+      "#message-reservation"
+    );
+
+    // Vérification que les éléments existent
+    if (!formulaire || !debut || !fin || !message) return;
+
+    // Évite d'ajouter plusieurs fois le même événement
+    if (formulaire.dataset.pret === "1") return;
+
+    formulaire.dataset.pret = "1";
+
+    // Vérification lors de la confirmation
+    formulaire.addEventListener("submit", (event) => {
+
+      // Vérification que la réservation n'est pas dans le passé
+      if (new Date(debut.value) < new Date()) {
+        event.preventDefault();
+        message.textContent =
+          "Vous ne pouvez pas réserver un créneau passé.";
+        return;
+      }
+
+      // Vérification de la cohérence des dates
+      if (new Date(fin.value) <= new Date(debut.value)) {
+        event.preventDefault();
+        message.textContent =
+          "La fin doit être postérieure au début de la réservation.";
+        return;
+      }
+
+      // Tout est bon : le formulaire est envoyé à backend/local/reserver.php
+      message.textContent = "Envoi de la réservation...";
+
+    });
+
+  });
+
+</script>
