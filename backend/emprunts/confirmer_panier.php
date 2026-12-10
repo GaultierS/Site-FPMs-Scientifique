@@ -1,5 +1,5 @@
 <?php
-// valider_panier.php :
+// confirmer_demande.php :
 // reçoit tout le panier et crée la demande dans une transaction
 
 session_start(); // récupérer la session en cours
