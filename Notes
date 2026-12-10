@@ -51,11 +51,11 @@ Notes du projet, expliquant le rôles de chaque fichier
 -> Modifications après remplissage : Se met à jour automatiquement à chaque lancement de npm run dev pour synchroniser les types TypeScript internes.
 
 
-FICHIERS FINIS A NE PLUS TOUCHER :
+FICHIERS FINIS A NE PLUS TOUCHER : (ces dossiers sont conformes au cours donc s'inspirer de ces fichiers pour les autres)
 - backend/connexion.php
 - backend/compte/login.php
 - backend/compte/logout.php
 - backend/emprunts/outils.php
-- backend/emprunts/valider_panier.phps
+- backend/emprunts/valider_panier.php
 
 - frontend/src/pages/index.astro
