@@ -2,6 +2,11 @@
 // src/pages/local.astro
 import Layout from "@layouts/Layout.astro";
 import Calendrier from "@components/Calendrier.astro";
+
+// pas connecté : on part directement sur la page de connexion
+if (!Astro.cookies.get("id_sso")) {
+  return Astro.redirect("/connexion");
+}
 ---
 
 <Layout title="Réservation du local">

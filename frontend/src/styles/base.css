@@ -69,6 +69,30 @@
   .carte-image {
     @apply overflow-hidden rounded-xl bg-white shadow-box;
   }
+  /* image (ou case "pas de photo") en haut d'une carte-image */
+  .photo {
+    @apply flex aspect-[3/2] w-full items-center justify-center bg-rouge-clair object-cover text-rouge;
+  }
+  /* grille de cartes : 1, 2 puis 3 par ligne selon la largeur de l'écran */
+  .grille {
+    @apply grid grid-cols-1 gap-3 self-start sm:grid-cols-2 lg:grid-cols-3;
+  }
+  /* bloc qui reste visible à droite quand on descend (ex: panier) */
+  .colle-a-droite {
+    @apply self-start text-left lg:sticky lg:top-32;
+  }
+
+  /* ----- Tableaux ----- */
+  .tableau {
+    @apply w-full text-left text-sm;
+  }
+  .tableau tr {
+    @apply border-b border-noir/10;
+  }
+  .tableau th,
+  .tableau td {
+    @apply py-2;
+  }
 
   /* ----- Formulaires et liens et boutons ----- */
 
