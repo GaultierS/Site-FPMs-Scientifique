@@ -1,10 +1,11 @@
 <?php
-session_start();
-session_destroy();
+// logout.php
+// Suppression du cookie et de la session côté serveur
 
-// date dans le passé = le navigateur supprime le cookie
+session_start();
+
+session_destroy();
 setcookie('id_sso', '', time() - 3600, '/');
 
 header('Location: http://localhost:4321/');
-exit;
 ?>
