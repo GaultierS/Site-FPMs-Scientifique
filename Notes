@@ -49,3 +49,13 @@ Notes du projet, expliquant le rôles de chaque fichier
 
 - .astro/ (collections/, dev.json, settings.json, types.d.ts) = Rôle : Dossier technique généré et géré automatiquement par Astro.   
 -> Modifications après remplissage : Se met à jour automatiquement à chaque lancement de npm run dev pour synchroniser les types TypeScript internes.
+
+
+FICHIERS FINIS A NE PLUS TOUCHER :
+- backend/connexion.php
+- backend/compte/login.php
+- backend/compte/logout.php
+- backend/emprunts/outils.php
+- backend/emprunts/valider_panier.phps
+
+- frontend/src/pages/index.astro

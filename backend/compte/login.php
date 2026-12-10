@@ -1,6 +1,9 @@
 <?php
+// login.php
+// Se connecter avec un idSSO
+
 session_start();
-require 'connexion.php';
+require '../connexion.php';
 
 // faux SSO : les comptes de test (identifiant => mot de passe)
 $comptes = [
@@ -10,32 +13,33 @@ $comptes = [
     'raphael'  => 'raphael',
 ];
 
+// Lecture du formulaire de la page de connexion
 $identifiant  = $_POST['identifiant'];
 $mot_de_passe = $_POST['mot_de_passe'];
 
-// mauvais identifiant ou mauvais mot de passe : retour à la page de connexion
+// vérification du mot de passe
 if (!isset($comptes[$identifiant]) || $comptes[$identifiant] != $mot_de_passe) {
     header('Location: http://localhost:4321/connexion?erreur=1');
     exit;
 }
 
-// à partir d'ici, la connexion est bonne : l'identifiant devient l'id_sso
+// la connexion est bonne donc on conserve l'id_sso
 $id_sso = $identifiant;
 
-// première connexion = nouveau dans la table
-$sql = "SELECT COUNT(*) FROM scientifique.utilisateur WHERE id_sso = :id_sso";
+// première connexion = ajout dans la table
+$sql = "SELECT COUNT(*) FROM scientifique.utilisateur WHERE id_sso = :id_sso"; // Savoir si l'utialisateur existe déjà
 $requete = $base->prepare($sql);
 $requete->execute(['id_sso' => $id_sso]);
-if ($requete->fetchColumn() == 0) {
+
+if ($requete->fetchColumn() == 0) { // Si count = 0 -> nouvel utilisateur
     $sql = "INSERT INTO scientifique.utilisateur (id_sso) VALUES (:id_sso)";
     $requete = $base->prepare($sql);
     $requete->execute(['id_sso' => $id_sso]);
 }
 
 // on retient qui est connecté
-$_SESSION['id_sso'] = $id_sso;
-setcookie('id_sso', $id_sso, 0, '/');
+$_SESSION['id_sso'] = $id_sso;        // Pour le PHP      : id_sso gardé dans la session, côté serveur
+setcookie('id_sso', $id_sso, 0, '/'); // pour le frontend : le navigateur garde l'id_sso dans un cookie
 
 header('Location: http://localhost:4321/');
-exit;
 ?>

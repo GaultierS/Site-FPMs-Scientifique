@@ -1,14 +1,26 @@
 ---
+// emprunt.astro :
+// page d'emprunt d'outils
+
 import Layout from "@layouts/Layout.astro";
 
-// Quelques outils d'exemple, écrits à la main pour voir l'affichage.
-// Plus tard, cette liste viendra de la base de données.
-const outils = [
-  { id_outil: 1, nom: "Tournevis", quantite_disponible: 3, image: null },
-  { id_outil: 2, nom: "Visseuse", quantite_disponible: 2, image: null },
-  { id_outil: 3, nom: "Scie sauteuse", quantite_disponible: 1, image: null },
-  { id_outil: 4, nom: "Marteau", quantite_disponible: 4, image: null },
-];
+// Regarder si l'utilisateur est connecté avec le cookie
+const connecte = Astro.cookies.get("id_sso");
+
+// On cherche les infos dans l'url : une recherche, si un panier à été validé (ok) ou si il y a eu une erreur (erreur)
+const recherche = Astro.url.searchParams.get("recherche") ?? "";
+const ok = Astro.url.searchParams.get("ok");
+const erreur = Astro.url.searchParams.get("erreur");
+
+// on recup les outils present dans la BD
+const reponseOutils = await fetch("http://localhost:8000/emprunts/outils_disponibles.php?recherche=" + encodeURIComponent(recherche));
+const outils = await reponseOutils.json();
+
+// on récupère les anciens paniers de l'utilisateur
+const reponseDemandes = await fetch("http://localhost:8000/emprunts/mes_demandes.php", {
+  headers: { cookie: Astro.request.headers.get("cookie") ?? "" },
+});
+const demandes = await reponseDemandes.json();
 ---
 
 <Layout title="Emprunt d'outils">
@@ -18,85 +30,98 @@ const outils = [
 
       <section class="encadre">
         <p>
-          Choisis la quantité de chaque outil, puis valide ta demande. Un responsable du local la prépare et tu recevras un email lorsqu'elle est prête à être récupérée. Tu peux également suivre son état dans « Mes demandes ».
+          Ajoute les outils que tu veux emprunter au panier, puis valide ta demande. Un responsable du local la prépare et tu recevras un email lorsqu'elle est prête à être récupérée. Tu peux également suivre les états de tes demandes dans « Mes demandes ».
         </p>
       </section>
 
-      <!-- Recherche (affichage seulement pour l'instant) -->
-      <form class="flex gap-2">
-        <input
-          name="recherche"
-          placeholder="Rechercher un outil..."
-          class="champ w-full"
-        />
-        <button type="button" class="bouton-rouge">
-          Rechercher
-        </button>
+      {ok && <p class="encadre-clair">Ta demande a bien été envoyée.</p>}
+      {erreur && <p class="encadre-clair text-rouge">Demande refusée : panier vide ou stock insuffisant.</p>}
+
+      <!-- recherche -->
+      <form method="GET" class="flex gap-2">
+        <input name="recherche" value={recherche} placeholder="Rechercher un outil..." class="champ w-full" />
+        <button type="submit" class="bouton-rouge">Rechercher</button>
+        <a href="/emprunt" class="bouton-blanc">Effacer</a>
       </form>
 
-      <!-- Sur téléphone, le panier est tout en bas-->
-      <a href="#panier" class="lien block lg:hidden">
-        Voir mon panier (0)
-      </a>
-
-      <!-- les outils à gauche, le panier à droite -->
-      <form class="grid gap-6 lg:grid-cols-[1fr_18rem]">
-        <ul class="grid grid-cols-1 gap-3 self-start sm:grid-cols-2 lg:grid-cols-3">
-          {
-            outils.map((outil) => (
-              <li class="carte-image">
-                {outil.image ? (
-                  <img
-                    src={outil.image}
-                    alt={outil.nom}
-                    loading="lazy"
-                    class="aspect-[3/2] w-full object-cover"
+      <!-- les outils à gauche et le aside pour le panier à droite -->
+      <form id="formulaire-panier" method="POST" action="http://localhost:8000/emprunts/valider_panier.php" class="grid gap-6 lg:grid-cols-[1fr_18rem]">
+        <ul class="grille">
+          {outils.map((outil: any) => (
+            <li class="carte-image">
+              {outil.photo ? (
+                <img src={outil.photo} alt={outil.nom} class="photo" />
+              ) : (
+                <div class="photo">Pas de photo</div>
+              )}
+              <div class="p-3">
+                <h3>{outil.nom}</h3>
+                <p>Disponibles : {outil.quantite_disponible}</p>
+                <label class="mt-2 block">
+                  Quantité :
+                  <input
+                    type="number"
+                    name={"quantite[" + outil.id_outil + "]"}
+                    min="0"
+                    max={outil.quantite_disponible}
+                    value="0"
+                    data-nom={outil.nom}
+                    class="champ petit w-20"
                   />
-                ) : (
-                  <div class="flex aspect-[3/2] w-full items-center justify-center bg-rouge-clair text-rouge">
-                    Pas de photo
-                  </div>
-                )}
-                <div class="p-3">
-                  <h3>{outil.nom}</h3>
-                  <p>Disponibles : {outil.quantite_disponible}</p>
-                  <label class="mt-2 flex items-center gap-2">
-                    Quantité :
-                    <input
-                      type="number"
-                      name={"quantite_" + outil.id_outil}
-                      min="0"
-                      max={outil.quantite_disponible}
-                      value="0"
-                      class="champ petit w-20"
-                    />
-                  </label>
-                </div>
-              </li>
-            ))
-          }
+                </label>
+              </div>
+            </li>
+          ))}
         </ul>
 
-        <!-- panier a droite -->
-        <aside
-          id="panier"
-          class="encadre self-start lg:sticky lg:top-32"
-        >
-          <h2>Mon panier (0)</h2>
-          <p>Ton panier est vide.</p>
-          <button type="button" class="bouton-blanc w-full">
-            Mettre à jour le panier
-          </button>
-          <button type="button" class="bouton-rouge w-full">
-            Valider ma demande
-          </button>
+        <aside class="encadre colle-a-droite">
+          <h2>Mon panier</h2>
+          <!-- rempli par le JavaScript en bas de la page -->
+          <ul id="liste-panier">
+            <li>Ton panier est vide.</li>
+          </ul>
+          {!connecte && <p class="text-rouge">Connecte-toi pour valider ton panier.</p>} <!-- Empecher d'envoyer un formulaire si on est pas connecté -->
+          <button type="submit" class="bouton-rouge w-full disabled:opacity-50" disabled={!connecte}>Valider ma demande</button>
         </aside>
       </form>
 
-      <section class="encadre">
+      <section class="encadre text-left">
         <h2>Mes demandes</h2>
-        <p>Aucune demande pour l'instant.</p>
+        {demandes.length == 0 ? (
+          <p>Aucune demande pour l'instant.</p>
+        ) : (
+          <table class="tableau">
+            <tr>
+              <th>Date</th>
+              <th>Outils</th>
+              <th>Statut</th>
+            </tr>
+            {demandes.map((demande: any) => (
+              <tr>
+                <td>{demande.date}</td>
+                <td>{demande.outils}</td>
+                <td>{demande.statut}</td>
+              </tr>
+            ))}
+          </table>
+        )}
       </section>
     </div>
   </main>
+
+  <script is:inline>
+    // à chaque changement d'une quantité, on réécrit "Mon panier"
+    document.addEventListener("input", () => {
+      let html = "";
+      for (const champ of document.querySelectorAll("#formulaire-panier input[type=number]")) {
+        if (champ.value > 0) {
+          html += "<li>" + champ.value + " × " + champ.dataset.nom + "</li>";
+        }
+      }
+      if (html == "") {
+        html = "<li>Ton panier est vide.</li>";
+      }
+      document.getElementById("liste-panier").innerHTML = html;
+    });
+  </script>
 </Layout>
