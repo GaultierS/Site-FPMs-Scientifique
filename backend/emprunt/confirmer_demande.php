@@ -1,5 +1,5 @@
 <?php
-// valider_panier.php :
+// confirmer_demande.php :
 // reçoit tout le panier et crée la demande dans une transaction
 
 session_start(); // récupérer la session en cours
@@ -47,11 +47,11 @@ try {
 
     // valider la transaction
     $base->commit();
-    header('Location: http://localhost:4321/emprunt?ok=1');
+    header('Location: /emprunt?ok=1');
 }
 // On annule la transaction si on manque de stock ou si le panier est vide
 catch (Exception $e) {
     $base->rollBack();
-    header('Location: http://localhost:4321/emprunt?erreur=1');
+    header('Location: /emprunt?erreur=1');
 }
 ?>

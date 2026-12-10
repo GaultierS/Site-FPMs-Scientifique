@@ -13,11 +13,11 @@ const ok = Astro.url.searchParams.get("ok");
 const erreur = Astro.url.searchParams.get("erreur");
 
 // on recup les outils present dans la BD
-const reponseOutils = await fetch("http://localhost:8000/emprunts/outils_disponibles.php?recherche=" + encodeURIComponent(recherche));
+const reponseOutils = await fetch("http://localhost:8000/emprunt/outils_bd.php?recherche=" + encodeURIComponent(recherche));
 const outils = await reponseOutils.json();
 
 // on récupère les anciens paniers de l'utilisateur
-const reponseDemandes = await fetch("http://localhost:8000/emprunts/mes_demandes.php", {
+const reponseDemandes = await fetch("http://localhost:8000/emprunt/mes_demandes_bd.php", {
   headers: { cookie: Astro.request.headers.get("cookie") ?? "" },
 });
 const demandes = await reponseDemandes.json();
@@ -29,13 +29,13 @@ const demandes = await reponseDemandes.json();
       <h1>Emprunt d'outils</h1>
 
       <section class="encadre">
-        <p>
-          Ajoute les outils que tu veux emprunter au panier, puis valide ta demande. Un responsable du local la prépare et tu recevras un email lorsqu'elle est prête à être récupérée. Tu peux également suivre les états de tes demandes dans « Mes demandes ».
-        </p>
+        <p>Ajoute les outils que tu veux emprunter à ta demande, puis valide-la.</p>
+        <p>Un responsable du local la prépare et tu recevras un email lorsqu'elle est prête à être récupérée.</p>
+        <p>Tu peux également suivre les états de tes demandes dans « Mes demandes ».</p>
       </section>
 
       {ok && <p class="encadre-clair">Ta demande a bien été envoyée.</p>}
-      {erreur && <p class="encadre-clair text-rouge">Demande refusée : panier vide ou stock insuffisant.</p>}
+      {erreur && <p class="encadre-clair text-rouge">Erreur lors de l'envoi de la demande : aucun outil sélectionné ou stock insuffisant.</p>}
 
       <!-- recherche -->
       <form method="GET" class="flex gap-2">
@@ -44,8 +44,8 @@ const demandes = await reponseDemandes.json();
         <a href="/emprunt" class="bouton-blanc">Effacer</a>
       </form>
 
-      <!-- les outils à gauche et le aside pour le panier à droite -->
-      <form id="formulaire-panier" method="POST" action="/php/emprunts/valider_panier.php" class="grid gap-6 lg:grid-cols-[1fr_18rem]">
+      <!-- les outils à gauche et le aside pour la demande à droite -->
+      <form id="formulaire-demande" method="POST" action="/php/emprunt/confirmer_demande.php" class="grid gap-6 lg:grid-cols-[1fr_18rem]">
         <ul class="grille">
           {outils.map((outil: any) => (
             <li class="carte-image">
@@ -58,7 +58,7 @@ const demandes = await reponseDemandes.json();
                 <h3>{outil.nom}</h3>
                 <p>Disponibles : {outil.quantite_disponible}</p>
                 <label class="mt-2 block">
-                  Quantité :
+                  Quantité : 
                   <input
                     type="number"
                     name={"quantite[" + outil.id_outil + "]"}
@@ -75,20 +75,20 @@ const demandes = await reponseDemandes.json();
         </ul>
 
         <aside class="encadre colle-a-droite">
-          <h2>Mon panier</h2>
+          <h2>Ma demande</h2>
           <!-- rempli par le JavaScript en bas de la page -->
-          <ul id="liste-panier">
-            <li>Ton panier est vide.</li>
+          <ul id="liste-demande">
+            <li>Aucun outil sélectionné.</li>
           </ul>
-          {!connecte && <p class="text-rouge">Connecte-toi pour valider ton panier.</p>} <!-- Empecher d'envoyer un formulaire si on est pas connecté -->
-          <button type="submit" class="bouton-rouge w-full disabled:opacity-50" disabled={!connecte}>Valider ma demande</button>
+          {!connecte && <p class="text-rouge">Connecte-toi pour envoyer une demande.</p>} <!-- Empecher d'envoyer un formulaire si on est pas connecté -->
+          <button type="submit" class="bouton-rouge w-full disabled:opacity-50" disabled={!connecte}>Confirmer ma demande</button>
         </aside>
       </form>
 
       <section class="encadre text-left">
         <h2>Mes demandes</h2>
         {demandes.length == 0 ? (
-          <p>Aucune demande pour l'instant.</p>
+          <p>Aucune demande en cours.</p>
         ) : (
           <table class="tableau">
             <tr>
@@ -110,18 +110,18 @@ const demandes = await reponseDemandes.json();
   </main>
 
   <script is:inline>
-    // à chaque changement d'une quantité, on réécrit "Mon panier"
+    // à chaque changement d'une quantité, on réécrit "Ma demande"
     document.addEventListener("input", () => {
       let html = "";
-      for (const champ of document.querySelectorAll("#formulaire-panier input[type=number]")) {
+      for (const champ of document.querySelectorAll("#formulaire-demande input[type=number]")) {
         if (champ.value > 0) {
           html += "<li>" + champ.value + " × " + champ.dataset.nom + "</li>";
         }
       }
       if (html == "") {
-        html = "<li>Ton panier est vide.</li>";
+        html = "<li>Aucun outil sélectionné.</li>";
       }
-      document.getElementById("liste-panier").innerHTML = html;
+      document.getElementById("liste-demande").innerHTML = html;
     });
   </script>
 </Layout>

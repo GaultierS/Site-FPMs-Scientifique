@@ -163,8 +163,8 @@ const {
 
     let lundi = lundiDe(new Date());
     let reservations: Reservation[] = [];
-    // Charge les réservations depuis le PHP (backend/local/reservations.php, backend/imprimante/reservations.php...)
-    fetch(`http://localhost:8000/${type}/reservations.php`)
+    // Charge les réservations depuis le PHP (backend/local/reservations_bd.php, backend/imprimante/reservations_bd.php...)
+    fetch(`/php/${type}/reservations_bd.php`)
       .then((reponse) => reponse.json())
       .then((donnees) => {
         reservations = donnees;

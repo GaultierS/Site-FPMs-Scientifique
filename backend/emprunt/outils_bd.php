@@ -1,10 +1,10 @@
 <?php
-// outils_disponibles.php :
+// outils_bd.php :
 // Renvoie la liste des outils recherchés en json après un select.
 
 require '../connexion.php';
 
-// recherche facultative outils.php?recherche=mar dans l'url
+// recherche facultative outils_bd.php?recherche=mar dans l'url
 $recherche = $_GET['recherche'] ?? '';
 
 $sql = "SELECT id_outil, nom, quantite_disponible, photo
