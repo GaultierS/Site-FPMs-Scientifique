@@ -1,0 +1,69 @@
+---
+// src/components/ChoixCreneau.astro
+//
+// Les champs "Début" et "Fin" de la réservation, exactement comme dans la page
+// d'impression d'Elisa. Seul ajout : cliquer (ou glisser) dans le
+// <Calendrier ... selection /> de la même ressource remplit ces deux champs.
+//
+// À placer DANS un <form>. Envoie debut et fin (ex: "2026-12-11T14:15").
+//   <ChoixCreneau type="local" id={1} />
+
+interface Props {
+  type: "local" | "imprimante";
+  id: number;
+}
+const { type, id } = Astro.props;
+---
+
+<div data-choix-creneau data-type={type} data-id={id} class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+  <!-- Date et heure de début -->
+  <div class="flex flex-col gap-2">
+    <label for="debut">
+      <strong>Début de la réservation</strong>
+    </label>
+
+    <input
+      type="datetime-local"
+      id="debut"
+      name="debut"
+      required
+      class="rounded-lg border border-slate-300 bg-white p-3"
+    />
+  </div>
+
+  <!-- Date et heure de fin -->
+  <div class="flex flex-col gap-2">
+    <label for="fin">
+      <strong>Fin de la réservation</strong>
+    </label>
+
+    <input
+      type="datetime-local"
+      id="fin"
+      name="fin"
+      required
+      class="rounded-lg border border-slate-300 bg-white p-3"
+    />
+  </div>
+
+</div>
+
+<script>
+  const pad = (n: number) => String(n).padStart(2, "0");
+  // Date -> "2026-12-11T14:15" (format des champs datetime-local)
+  const versChamp = (d: Date) =>
+    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+  // Clic dans le calendrier : on remplit les champs "Début" et "Fin" de la même ressource.
+  // (On ne touche aux champs QUE à ce moment-là : le reste du temps, ils sont libres.)
+  document.addEventListener("creneau-choisi", (e) => {
+    const c = (e as CustomEvent).detail as { type: string; id: number; debut: Date; fin: Date };
+    const root = document.querySelector<HTMLElement>(
+      `[data-choix-creneau][data-type="${c.type}"][data-id="${c.id}"]`,
+    );
+    if (!root) return;
+    root.querySelector<HTMLInputElement>("[name=debut]")!.value = versChamp(c.debut);
+    root.querySelector<HTMLInputElement>("[name=fin]")!.value = versChamp(c.fin);
+  });
+</script>

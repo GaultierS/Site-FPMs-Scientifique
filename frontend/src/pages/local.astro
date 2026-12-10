@@ -2,11 +2,92 @@
 // src/pages/local.astro
 import Layout from "@layouts/Layout.astro";
 import Calendrier from "@components/Calendrier.astro";
+import ChoixCreneau from "@components/ChoixCreneau.astro";
+
+// pas connecté : on part directement sur la page de connexion (ajouté par Gaultier)
+if (!Astro.cookies.get("id_sso")) {
+  return Astro.redirect("/connexion");
+}
+
+const API = import.meta.env.PUBLIC_API_URL;
+
+// cookie posé par login.php : s'il existe, on est connecté
+const idSso = Astro.cookies.get("id_sso")?.value;
+
+// local/reserver.php nous renvoie ici avec ?ok=... ou ?erreur=...
+const ok = Astro.url.searchParams.get("ok");
+const erreur = Astro.url.searchParams.get("erreur");
+const messages: Record<string, string> = {
+  connexion: "Vous devez être connecté pour réserver.",
+  dates: "Les dates ne sont pas valides (la fin doit être après le début).",
+  passe: "Vous ne pouvez pas réserver un créneau passé.",
+  occupe: "Ce créneau est déjà réservé.",
+};
 ---
 
 <Layout title="Réservation du local">
   <main class="page">
+
     <h1>Réservation du local</h1>
-    <Calendrier type="local" id={1} />
+
+    <!-- Présentation du service -->
+    <section class="encadre">
+      <h2>Réserver un créneau</h2>
+      <p>
+        Consultez les disponibilités du local du Cercle Scientifique et sélectionnez un
+        créneau directement dans le calendrier, ou avec le formulaire ci-dessous.
+      </p>
+      <p>
+        <strong>Première réservation ?</strong> Elle sera validée par un responsable après une
+        courte formation au local. Ensuite, vos réservations seront acceptées directement.
+      </p>
+    </section>
+
+    <!-- Résultat de la dernière demande -->
+    {ok === "acceptee" && <p class="font-medium text-rouge">Votre réservation est confirmée.</p>}
+    {ok === "en_attente" && (
+      <p class="font-medium text-rouge">
+        Votre demande a bien été envoyée. Comme c'est votre première réservation, un responsable
+        doit d'abord vous donner une courte formation, puis valider votre demande.
+      </p>
+    )}
+    {erreur && <p class="font-medium text-rouge">{messages[erreur] ?? "Une erreur est survenue."}</p>}
+
+    <!-- Calendrier commun : "selection" permet de cliquer / glisser pour choisir -->
+    <Calendrier type="local" id={1} selection />
+
+    <!-- Formulaire de réservation -->
+    <section class="encadre">
+      <h2>Votre réservation</h2>
+
+      {idSso ? (
+        <form method="POST" action={`${API}/local/reserver.php`} class="space-y-4">
+
+          <!-- Jour + heures (relié au calendrier) -->
+          <ChoixCreneau type="local" id={1} />
+
+          <div class="flex flex-col gap-2">
+            <label for="groupe"><strong>Groupe</strong> (facultatif)</label>
+            <input id="groupe" name="groupe" class="rounded-lg border border-slate-300 bg-white p-3" />
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <label for="commentaire"><strong>Informations complémentaires</strong></label>
+            <textarea
+              id="commentaire"
+              name="commentaire"
+              rows="4"
+              placeholder="Précisez éventuellement ce que vous comptez faire au local..."
+              class="rounded-lg border border-slate-300 bg-white p-3"
+            ></textarea>
+          </div>
+
+          <button type="submit" class="bouton-rouge">Confirmer ma réservation</button>
+        </form>
+      ) : (
+        <p><a href="/connexion" class="font-medium text-rouge">Connectez-vous</a> pour réserver le local.</p>
+      )}
+    </section>
+
   </main>
 </Layout>
