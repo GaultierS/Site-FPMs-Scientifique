@@ -19,7 +19,7 @@ $mot_de_passe = $_POST['mot_de_passe'];
 
 // vérification du mot de passe
 if (!isset($comptes[$identifiant]) || $comptes[$identifiant] != $mot_de_passe) {
-    header('Location: http://localhost:4321/connexion?erreur=1');
+    header('Location: /connexion?erreur=1');
     exit;
 }
 
@@ -41,5 +41,5 @@ if ($requete->fetchColumn() == 0) { // Si count = 0 -> nouvel utilisateur
 $_SESSION['id_sso'] = $id_sso;        // Pour le PHP      : id_sso gardé dans la session, côté serveur
 setcookie('id_sso', $id_sso, 0, '/'); // pour le frontend : le navigateur garde l'id_sso dans un cookie
 
-header('Location: http://localhost:4321/');
+header('Location: /');
 ?>

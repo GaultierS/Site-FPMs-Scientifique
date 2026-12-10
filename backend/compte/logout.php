@@ -7,5 +7,5 @@ session_start();
 session_destroy();
 setcookie('id_sso', '', time() - 3600, '/');
 
-header('Location: http://localhost:4321/');
+header('Location: /');
 ?>

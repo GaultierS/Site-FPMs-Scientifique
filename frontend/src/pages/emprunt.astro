@@ -45,7 +45,7 @@ const demandes = await reponseDemandes.json();
       </form>
 
       <!-- les outils à gauche et le aside pour le panier à droite -->
-      <form id="formulaire-panier" method="POST" action="http://localhost:8000/emprunts/valider_panier.php" class="grid gap-6 lg:grid-cols-[1fr_18rem]">
+      <form id="formulaire-panier" method="POST" action="/php/emprunts/valider_panier.php" class="grid gap-6 lg:grid-cols-[1fr_18rem]">
         <ul class="grille">
           {outils.map((outil: any) => (
             <li class="carte-image">
