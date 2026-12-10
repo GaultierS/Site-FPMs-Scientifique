@@ -47,11 +47,11 @@ try {
 
     // valider la transaction
     $base->commit();
-    header('Location: /emprunt?ok=1');
+    header('Location: http://localhost:4321/emprunt?ok=1');
 }
 // On annule la transaction si on manque de stock ou si le panier est vide
 catch (Exception $e) {
     $base->rollBack();
-    header('Location: /emprunt?erreur=1');
+    header('Location: http://localhost:4321/emprunt?erreur=1');
 }
 ?>
