@@ -8,6 +8,10 @@
 }
 
 @layer base {
+  /* place de la barre de défilement toujours réservée : la page ne bouge plus quand elle apparaît */
+  html {
+    scrollbar-gutter: stable;
+  }
   p {
     @apply text-pretty;
   }

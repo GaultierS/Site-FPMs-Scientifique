@@ -5,7 +5,6 @@
 import Layout from "@layouts/Layout.astro";
 import Onglets from "@components/Onglets.astro";
 import Calendrier from "@components/Calendrier.astro";
-import ChoixCreneau from "@components/ChoixCreneau.astro";
 
 // pas admin -> retour à l'accueil
 if (!Astro.cookies.get("est_admin")) {
@@ -27,9 +26,6 @@ const reponse = await fetch("http://localhost:8000/gestion/reservations/reservat
   headers: { cookie: Astro.request.headers.get("cookie") ?? "" },
 });
 const reservations = await reponse.json();
-
-// le calendrier appelle l'imprimante "impression"
-const typeCalendrier = type == "local" ? "local" : "impression";
 ---
 
 <Layout title="Gestion des réservations">
@@ -44,12 +40,22 @@ const typeCalendrier = type == "local" ? "local" : "impression";
       {erreur && <p class="encadre-clair text-rouge">Erreur : créneau déjà pris (au moins une des semaines) ou fin avant le début.</p>}
 
       <!-- bloquer un créneau : choisi dans le calendrier comme pour une réservation, répété n semaines -->
-      <Calendrier type={typeCalendrier} id={1} selection />
+      <Calendrier type={type} selection />
 
       <form method="POST" action="/php/gestion/reservations/bloquer_creneau.php" class="encadre space-y-4">
         <input type="hidden" name="type" value={type} />
         <h2>Bloquer un créneau</h2>
-        <ChoixCreneau type={typeCalendrier} id={1} />
+        <!-- début et fin : remplis à la main ou par un clic dans le calendrier (step 900 = par quart d'heure) -->
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="flex flex-col gap-2">
+            <strong>Début</strong>
+            <input type="datetime-local" name="debut" step="900" required class="champ" />
+          </label>
+          <label class="flex flex-col gap-2">
+            <strong>Fin</strong>
+            <input type="datetime-local" name="fin" step="900" required class="champ" />
+          </label>
+        </div>
         <label class="flex flex-col gap-2">
           <strong>Motif (facultatif)</strong>
           <input name="motif" class="champ" placeholder="ex : cours" />

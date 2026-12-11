@@ -4,7 +4,6 @@
 
 import Layout from "@layouts/Layout.astro";
 import Calendrier from "@components/Calendrier.astro";
-import ChoixCreneau from "@components/ChoixCreneau.astro";
 
 // Regarder si l'utilisateur est connecté avec le cookie
 const connecte = Astro.cookies.get("id_sso");
@@ -29,7 +28,7 @@ const erreur = Astro.url.searchParams.get("erreur");
       {erreur && <p class="encadre-clair text-rouge">Erreur lors de la réservation : créneau déjà pris, dans le passé ou fin avant le début.</p>}
 
       <!-- le calendrier de l'imprimante (id 1), on peut y choisir un créneau -->
-      <Calendrier type="impression" id={1} selection />
+      <Calendrier type="imprimante" selection />
 
       <!-- le formulaire est envoyé au PHP qui vérifie et enregistre la réservation -->
       <form method="POST" action="/php/reservation/confirmer_reservation.php" class="encadre space-y-4">
@@ -38,8 +37,17 @@ const erreur = Astro.url.searchParams.get("erreur");
         <h2>Votre réservation</h2>
         <p>Indiquez les dates et heures auxquelles vous souhaitez utiliser l'imprimante 3D.</p>
 
-        <!-- début et fin (remplis aussi par un clic dans le calendrier) -->
-        <ChoixCreneau type="impression" id={1} />
+        <!-- début et fin : remplis à la main ou par un clic dans le calendrier (step 900 = par quart d'heure) -->
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="flex flex-col gap-2">
+            <strong>Début</strong>
+            <input type="datetime-local" name="debut" step="900" required class="champ" />
+          </label>
+          <label class="flex flex-col gap-2">
+            <strong>Fin</strong>
+            <input type="datetime-local" name="fin" step="900" required class="champ" />
+          </label>
+        </div>
 
         <label class="flex flex-col gap-2">
           <strong>Informations complémentaires (facultatif)</strong>

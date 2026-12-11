@@ -6,7 +6,7 @@ import node from "@astrojs/node";
 
 // https://astro.build/config
 export default defineConfig({
-  site: "http://localhost:4321",
+  site: "https://scientifique.fede.fpms.ac.be", // adresse du site en ligne (liens og:url)
   // les pages sont créées à chaque visite : nécessaire pour lire le cookie de connexion
   output: "server",
   vite: {
