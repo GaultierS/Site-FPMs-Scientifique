@@ -11,6 +11,9 @@ $comptes = [
     'elisa'    => 'admin',
     'hugo'     => 'admin',
     'raphael'  => 'admin',
+    'antonin'  => 'admin',
+    'romain'   => 'admin',
+    'baptiste' => 'admin'
 ];
 
 // Lecture du formulaire de la page de connexion
