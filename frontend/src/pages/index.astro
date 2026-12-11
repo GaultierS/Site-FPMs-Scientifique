@@ -6,11 +6,8 @@ import Layout from "@layouts/Layout.astro";
 import local from "@assets/local.jpg";
 import comitePhoto from "@assets/comite.webp";
 
-const comite = [
-  { role: "Président", name: "Antonin Meunier" },
-  { role: "Trésorier", name: "Romain Bequet" },
-  { role: "Délégué matériel", name: "Baptiste Spriet" },
-];
+// le comité vient du fichier des constantes (src/constantes.ts)
+import { comite } from "../constantes";
 ---
 
 <Layout title="Accueil">
