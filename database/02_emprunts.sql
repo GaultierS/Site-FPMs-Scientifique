@@ -12,8 +12,7 @@ CREATE TABLE scientifique.panier (
     id_sso         TEXT NOT NULL REFERENCES scientifique.utilisateur (id_sso),
     statut         TEXT NOT NULL DEFAULT 'en_attente'
                    CHECK (statut IN ('en_attente', 'pret', 'rendu', 'refuse')),
-    date_creation  TIMESTAMPTZ NOT NULL DEFAULT now(),
-    commentaire    TEXT
+    date_creation  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- le contenu d'un panier (outil + quantité)

@@ -12,6 +12,7 @@ $requete = $base->prepare($sql);
 $requete->execute(['id_sso' => $_SESSION['id_sso'] ?? '']);
 
 if (!$requete->fetchColumn()) {   // pas trouvé ou false = pas admin
-    die("Pas admin");
+    header('Location: /');        // retour à l'accueil
+    exit;
 }
 ?>

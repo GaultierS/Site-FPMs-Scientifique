@@ -1,7 +1,6 @@
 -- les locaux (700 uniquement )
 CREATE TABLE scientifique.local (
     id_local      INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    nom           TEXT NOT NULL UNIQUE,
     code_cadenas  TEXT
 );
 
@@ -9,7 +8,7 @@ CREATE TABLE scientifique.local (
 CREATE TABLE scientifique.imprimante (
     id_imprimante   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     modele          TEXT NOT NULL,
-    multi_filament  BOOLEAN NOT NULL DEFAULT false
+    ams             BOOLEAN NOT NULL DEFAULT false
 );
 
 -- demande de créneau, pour le local OU pour une imprimante
@@ -24,7 +23,6 @@ CREATE TABLE scientifique.reservation (
                     CHECK (statut IN ('en_attente', 'acceptee', 'refusee', 'indisponible')),
     groupe          TEXT,
     commentaire     TEXT,
-    date_demande    TIMESTAMPTZ NOT NULL DEFAULT now(),
     CHECK (fin > debut),
     -- exactement un des deux : soit le local, soit l'imprimante
     CHECK ((id_local IS NOT NULL AND id_imprimante IS NULL)
