@@ -17,13 +17,13 @@ $commentaire = $_POST['commentaire'];
 $debut_sql = "CAST(:debut AS timestamp) AT TIME ZONE 'Europe/Brussels'";
 $fin_sql = "CAST(:fin AS timestamp) AT TIME ZONE 'Europe/Brussels'";
 
-// try/catch : si erreur, anulle tout et renvoie sur la page avec un message d'erreur
+// try/catch : si erreur, renvoie sur la page avec un message d'erreur (pas besoin de transaction car un seul insert)
 try {
     // pas de réservation dans le passé
     $sql = "SELECT $debut_sql < now()";
     $requete = $base->prepare($sql);
     $requete->execute(['debut' => $debut]);
-    if ($requete->fetchColumn()) { // si on en a un, c'est que le créneau est dans le passé
+    if ($requete->fetchColumn()) { // si c'est vrai, le début est dans le passé
         throw new Exception();
     }
 
