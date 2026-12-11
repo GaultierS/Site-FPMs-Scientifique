@@ -2,7 +2,7 @@
 // retirer_blocage.php :
 // supprime un créneau indisponible pas les vraies réservations
 
-require 'verifier_admin.php';
+require '../verifier_admin.php';
 
 $id_reservation = $_POST['id_reservation'];
 $type = $_POST['type'];

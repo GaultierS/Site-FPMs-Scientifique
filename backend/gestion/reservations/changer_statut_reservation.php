@@ -2,7 +2,7 @@
 // changer_statut_reservation.php :
 // l'admin accepte ou refuse une réservation (comme changer_statut_demande.php)
 
-require 'verifier_admin.php';
+require '../verifier_admin.php';
 
 // formulaire chaché
 $id_reservation = $_POST['id_reservation'];

@@ -32,7 +32,7 @@ const erreur = Astro.url.searchParams.get("erreur");
 
       <!-- même mise en page que modifier.astro : photo à gauche, infos à droite -->
       <!-- multipart pour pouvoir envoyer la photo -->
-      <form method="POST" action="/php/gestion/ajouter_outil.php" enctype="multipart/form-data" class="grid gap-6 md:grid-cols-2">
+      <form method="POST" action="/php/gestion/outils/ajouter_outil.php" enctype="multipart/form-data" class="grid gap-6 md:grid-cols-2">
         <div class="encadre space-y-4">
           <h2>Photo</h2>
           <div class="photo rounded-lg">Pas de photo</div>

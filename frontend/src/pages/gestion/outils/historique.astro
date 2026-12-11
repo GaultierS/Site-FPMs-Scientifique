@@ -17,7 +17,7 @@ if (!Astro.cookies.get("est_admin")) {
   return Astro.redirect("/");
 }
 
-const reponse = await fetch("http://localhost:8000/gestion/historique_outils_bd.php", {
+const reponse = await fetch("http://localhost:8000/gestion/outils/historique_outils_bd.php", {
   headers: { cookie: Astro.request.headers.get("cookie") ?? "" },
 });
 const historique = await reponse.json();

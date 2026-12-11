@@ -2,7 +2,7 @@
 // changer_statut_demande.php :
 // l'admin change le statut d'une demande d'emprunt (pret, rendu, refuse)
 
-require 'verifier_admin.php'; // Faut toujours être admin
+require '../verifier_admin.php'; // Faut toujours être admin
 
 // les champs du formulaire cachés de la page admin
 $id_panier = $_POST['id_panier'];

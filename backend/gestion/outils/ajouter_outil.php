@@ -2,7 +2,7 @@
 // ajouter_outil.php :
 // l'admin ajoute un nouvel outil avec son stock et sa photo (facultative)
 
-require 'verifier_admin.php';
+require '../verifier_admin.php';
 
 // formulaire
 $nom = $_POST['nom'];

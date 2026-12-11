@@ -2,7 +2,7 @@
 // changer_nom.php :
 // l'admin renomme un outil
 
-require 'verifier_admin.php';
+require '../verifier_admin.php';
 
 // formulaire
 $id_outil = $_POST['id_outil'];

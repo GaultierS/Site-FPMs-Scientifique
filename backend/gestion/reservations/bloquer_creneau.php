@@ -2,7 +2,7 @@
 // bloquer_creneau.php :
 // l'admin rend un créneau indisponible, répété chaque semaine pendant n semaines
 
-require 'verifier_admin.php';
+require '../verifier_admin.php';
 
 $type = $_POST['type'];
 $debut = $_POST['debut'];

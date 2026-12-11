@@ -27,7 +27,7 @@ const onglets = [
 ];
 
 // les demandes du statut choisi (on transmet le cookie pour que le PHP vérifie qu'on est admin)
-const reponse = await fetch("http://localhost:8000/gestion/demandes_bd.php?statut=" + statut, {
+const reponse = await fetch("http://localhost:8000/gestion/emprunts/demandes_bd.php?statut=" + statut, {
   headers: { cookie: Astro.request.headers.get("cookie") ?? "" },
 });
 const demandes = await reponse.json();
@@ -55,7 +55,7 @@ const demandes = await reponse.json();
               <th>Qui</th>
               <th>Outils</th>
               <th>Statut</th>
-              <th>Actions</th>
+              <th></th>
             </tr>
             {demandes.map((demande: any) => (
               <tr>
@@ -66,7 +66,7 @@ const demandes = await reponse.json();
                 <td class="flex flex-wrap gap-2">
                   <!-- en attente : on valide et le matériel est préparé et donné -->
                   {demande.statut == "en_attente" && (
-                    <form method="POST" action="/php/gestion/changer_statut_demande.php">
+                    <form method="POST" action="/php/gestion/emprunts/changer_statut_demande.php">
                       <input type="hidden" name="id_panier" value={demande.id_panier} />
                       <input type="hidden" name="statut" value="pret" />
                       <button class="bouton-rouge petit">Prêt</button>
@@ -74,7 +74,7 @@ const demandes = await reponse.json();
                   )}
                   <!-- prêtée : le matériel est revenu (le stock est remis) -->
                   {demande.statut == "pret" && (
-                    <form method="POST" action="/php/gestion/changer_statut_demande.php">
+                    <form method="POST" action="/php/gestion/emprunts/changer_statut_demande.php">
                       <input type="hidden" name="id_panier" value={demande.id_panier} />
                       <input type="hidden" name="statut" value="rendu" />
                       <button class="bouton-rouge petit">Rendu</button>
@@ -82,7 +82,7 @@ const demandes = await reponse.json();
                   )}
                   <!-- refuser tant que le matériel n'est pas sorti (le stock est remis) -->
                   {demande.statut == "en_attente" && (
-                    <form method="POST" action="/php/gestion/changer_statut_demande.php">
+                    <form method="POST" action="/php/gestion/emprunts/changer_statut_demande.php">
                       <input type="hidden" name="id_panier" value={demande.id_panier} />
                       <input type="hidden" name="statut" value="refuse" />
                       <button class="bouton-blanc petit">Refuser</button>

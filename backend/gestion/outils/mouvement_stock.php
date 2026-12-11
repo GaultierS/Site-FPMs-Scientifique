@@ -2,7 +2,7 @@
 // mouvement_stock.php :
 // l'admin change la quantite d'un outil, avec un motif
 
-require 'verifier_admin.php';
+require '../verifier_admin.php';
 
 // formulaire
 $id_outil = $_POST['id_outil'];

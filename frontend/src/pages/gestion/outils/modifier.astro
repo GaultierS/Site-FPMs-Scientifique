@@ -35,7 +35,7 @@ if (!outil) {
 
       <div class="grid gap-6 md:grid-cols-2">
         <!-- photo -->
-        <form method="POST" action="/php/gestion/changer_photo.php" enctype="multipart/form-data" class="encadre space-y-4">
+        <form method="POST" action="/php/gestion/outils/changer_photo.php" enctype="multipart/form-data" class="encadre space-y-4">
           <h2>Photo</h2>
           {outil.a_photo ? (
             <img src={"/php/emprunt/photo.php?id_outil=" + outil.id_outil} alt={outil.nom} class="photo rounded-lg" />
@@ -53,7 +53,7 @@ if (!outil) {
         <!-- à droite : le nom puis le stock -->
         <div class="space-y-6">
           <!-- renommer l'outil -->
-          <form method="POST" action="/php/gestion/changer_nom.php" class="encadre space-y-4">
+          <form method="POST" action="/php/gestion/outils/changer_nom.php" class="encadre space-y-4">
             <h2>Nom</h2>
             <input type="hidden" name="id_outil" value={outil.id_outil} />
             <div class="flex gap-2">
@@ -63,7 +63,7 @@ if (!outil) {
           </form>
 
           <!-- ajouter ou retirer des exemplaires -->
-          <form method="POST" action="/php/gestion/mouvement_stock.php" class="encadre space-y-4">
+          <form method="POST" action="/php/gestion/outils/mouvement_stock.php" class="encadre space-y-4">
             <h2>Stock : {outil.quantite_disponible}</h2>
             <input type="hidden" name="id_outil" value={outil.id_outil} />
             <label class="flex flex-col gap-2">

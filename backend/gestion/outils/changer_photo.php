@@ -2,7 +2,7 @@
 // changer_photo.php :
 // l'admin met ou remplace la photo d'un outil
 
-require 'verifier_admin.php';
+require '../verifier_admin.php';
 
 // formulaire
 $id_outil = $_POST['id_outil'];

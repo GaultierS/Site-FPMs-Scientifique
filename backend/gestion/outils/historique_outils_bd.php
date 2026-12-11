@@ -2,7 +2,7 @@
 // historique_outils_bd.php :
 // renvoie toutes les entrées et sorties d'outils en json
 
-require 'verifier_admin.php';
+require '../verifier_admin.php';
 
 $sql = "SELECT to_char(m.date_mouvement AT TIME ZONE 'Europe/Brussels', 'DD/MM/YYYY HH24:MI') AS date,
                o.nom, m.id_sso, m.quantite, m.motif
