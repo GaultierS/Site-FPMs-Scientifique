@@ -1,0 +1,71 @@
+---
+// gestion/ressources.astro :
+// le code du cadenas du local et les imprimantes
+
+import Layout from "@layouts/Layout.astro";
+
+if (!Astro.cookies.get("est_admin")) {
+  return Astro.redirect("/");
+}
+
+const ok = Astro.url.searchParams.get("ok");
+
+const reponse = await fetch("http://localhost:8000/gestion/ressources/ressources_bd.php", {
+  headers: { cookie: Astro.request.headers.get("cookie") ?? "" },
+});
+const { locaux, imprimantes } = await reponse.json();
+---
+
+<Layout title="Locaux et imprimantes">
+  <main class="page">
+    <div class="colonne">
+      <a href="/gestion" class="bouton-blanc petit inline-block text-sm">← Retour</a>
+      <h1>Locaux et imprimantes</h1>
+
+      {ok && <p class="encadre-clair">C'est enregistré.</p>}
+
+      <section class="encadre space-y-4">
+        <h2>Local</h2>
+        <table class="tableau">
+          <tr>
+            <th>Local</th>
+            <th>Code du cadenas</th>
+          </tr>
+          {locaux.map((local: any) => (
+            <tr>
+              <td>{local.nom}</td>
+              <td>
+                <form method="POST" action="/php/gestion/ressources/changer_code.php" class="flex gap-2">
+                  <input type="hidden" name="id_local" value={local.id_local} />
+                  <input name="code_cadenas" value={local.code_cadenas} class="champ petit w-32" />
+                  <button class="bouton-rouge petit">Changer</button>
+                </form>
+              </td>
+            </tr>
+          ))}
+        </table>
+      </section>
+
+      <section class="encadre space-y-4">
+        <h2>Imprimantes</h2>
+        <table class="tableau">
+          <tr>
+            <th>Modèle</th>
+            <th>AMS</th>
+          </tr>
+          {imprimantes.map((imprimante: any) => (
+            <tr>
+              <td>{imprimante.modele}</td>
+              <td>{imprimante.multi_filament ? "Oui" : "Non"}</td>
+            </tr>
+          ))}
+        </table>
+        <form method="POST" action="/php/gestion/ressources/ajouter_imprimante.php" class="flex flex-wrap items-center gap-2">
+          <input name="modele" required placeholder="Nouvelle imprimante" class="champ petit" />
+          <label class="text-sm"><input type="checkbox" name="multi_filament" /> AMS </label>
+          <button class="bouton-blanc petit">Ajouter</button>
+        </form>
+      </section>
+    </div>
+  </main>
+</Layout>

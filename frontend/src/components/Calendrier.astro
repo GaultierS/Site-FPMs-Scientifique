@@ -1,427 +1,265 @@
 ---
-// src/components/Calendrier.astro
-//
-// Horaire de la semaine pour UNE ressource (le local OU une imprimante).
-// Pour l'instant il n'affiche que la grille vide (pas encore de base de données).
-//
-// Exemples :
-//   <CalendrierReservation type="local" id={1} />
-//   <CalendrierReservation type="impression" id={1} heureDebut={9} heureFin={20} />
-//   <CalendrierReservation type="local" id={1} selection />
-//
-// Avec "selection", on peut cliquer (ou glisser) dans la grille pour choisir un créneau.
-// Le calendrier envoie alors un évènement "creneau-choisi" avec { type, id, debut, fin },
-// et il affiche le créneau reçu par l'évènement "afficher-creneau".
-// Le composant <ChoixCreneau type=... id=... /> s'occupe de tout ça.
+// Calendrier.astro :
+// la semaine du local ou de l'imprimante avec ses réservations
+//   <Calendrier type="local" />
+//   <Calendrier type="imprimante" selection />
+// avec "selection" : un clic dans la grille remplit les champs debut et fin du formulaire de la page
 
 interface Props {
-  type: "local" | "impression"; // local 700 ou imprimante
-  id: number;
-  heureDebut?: number; // première heure affichée
-  heureFin?: number; // dernière heure affichée
-  etatsIgnores?: string[]; // les réservations dans ces états n'occupent pas le créneau
-  selection?: boolean; // true : on peut choisir un créneau en cliquant dans la grille
+  type: "local" | "imprimante";
+  selection?: boolean;
 }
+const { type, selection = false } = Astro.props;
 
-const {
-  type,
-  id,
-  heureDebut = 0,
-  heureFin = 24,
-  etatsIgnores = ["refuse", "refusee", "annule", "annulee"],
-  selection = false,
-} = Astro.props;
+// la personne connectée, pour colorer ses propres réservations
+const moi = Astro.cookies.get("id_sso")?.value ?? "";
 ---
 
-<section
-  data-calendrier
-  data-type={type}
-  data-id={id}
-  data-debut={heureDebut}
-  data-fin={heureFin}
-  data-ignores={JSON.stringify(etatsIgnores)}
-  data-selection={selection ? "1" : "0"}
-  class="encadre mx-auto max-w-5xl"
->
+<section data-calendrier data-type={type} data-selection={selection ? "1" : ""} data-moi={moi} class="encadre mx-auto max-w-5xl">
   <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-    <h2 class="text-lg text-rouge" data-label>Semaine</h2>
+    <h2 class="text-lg text-rouge" data-titre>Semaine</h2>
     <div class="grid w-full grid-cols-3 gap-2 text-sm font-semibold sm:w-96">
-      <button
-        type="button"
-        data-prev
-        aria-label="Semaine précédente"
-        class="bouton-blanc petit"
-      >
-        Précédente
-      </button>
-      <button
-        type="button"
-        data-today
-        class="bouton-rouge petit"
-      >
-        Aujourd'hui
-      </button>
-      <button
-        type="button"
-        data-next
-        aria-label="Semaine suivante"
-        class="bouton-blanc petit"
-      >
-        Suivante
-      </button>
+      <button type="button" data-precedente class="bouton-blanc petit">Précédente</button>
+      <button type="button" data-aujourdhui class="bouton-rouge petit">Aujourd'hui</button>
+      <button type="button" data-suivante class="bouton-blanc petit">Suivante</button>
     </div>
   </div>
 
-  <!-- Défile horizontalement sur petit écran -->
+  <!-- défile horizontalement sur petit écran -->
   <div class="overflow-x-auto">
     <div class="min-w-[640px]" data-grille></div>
   </div>
 
-  <div class="mt-3 flex items-center gap-4 text-xs text-slate-600">
+  <!-- légende -->
+  <div class="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-600">
     <span class="inline-flex items-center gap-2">
       <span class="inline-block h-3 w-3 rounded-sm bg-rouge"></span>
-      Déjà réservé
+      Réservé
     </span>
     <span class="inline-flex items-center gap-2">
-      <span class="inline-block h-3 w-3 rounded-sm border border-slate-300 bg-white"></span>
-      Libre
+      <span class="inline-block h-3 w-3 rounded-sm border-2 border-dashed border-rouge bg-white"></span>
+      En attente
     </span>
-    {selection && (
+    {moi && (
       <span class="inline-flex items-center gap-2">
-        <span class="inline-block h-3 w-3 rounded-sm bg-slate-200"></span>
-        Passé
+        <span class="inline-block h-3 w-3 rounded-sm bg-amber-700"></span>
+        Mes réservations
       </span>
     )}
-    {selection && (
-      <span class="inline-flex items-center gap-2">
-        <span class="inline-block h-3 w-3 rounded-sm border-2 border-rouge bg-rouge/20"></span>
-        Votre choix (cliquez ou glissez dans la grille)
-      </span>
-    )}
+    <span class="inline-flex items-center gap-2">
+      <span class="inline-block h-3 w-3 rounded-sm bg-slate-400"></span>
+      Indisponible
+    </span>
   </div>
 </section>
 
 <script>
-  const HAUTEUR_HEURE = 24; // px par heure
+  const H = 24; // hauteur d'une heure en pixels
+  const HEURE_MS = 3600000; // une heure en millisecondes
   const JOURS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
-  type Reservation = {
-    debut: string;
-    fin: string;
-    groupe?: string | null;
-    id_imprimante?: number;
-    id_local?: number;
-    statut: string;
-  };
+  type Reservation = { debut: string; fin: string; id_sso: string; groupe: string | null; statut: string };
 
-  // Retire accents et majuscules : "Refusée" -> "refusee"
-  const normaliser = (s: string) =>
-    s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-      // Lit une date ; sans fuseau indiqué, on la considère comme UTC
-  const lireDate = (s: string) =>
-    new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? s : s + "Z");
-
-  function lundiDe(date: Date): Date {
-    const d = new Date(date);
-    d.setHours(0, 0, 0, 0);
-    d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); // getDay(): 0 = dimanche
-    return d;
-  }
-
-  const formatCourt = (d: Date) =>
-    d.toLocaleDateString("fr-BE", { day: "numeric", month: "short" });
-
-  const formatHeure = (d: Date) =>
-    d.toLocaleTimeString("fr-BE", { hour: "2-digit", minute: "2-digit" });
-
-  function el(tag: string, classes = "", texte = ""): HTMLElement {
-    const e = document.createElement(tag);
-    if (classes) e.className = classes;
-    if (texte) e.textContent = texte; // textContent : pas de risque d'injection HTML
+  // crée une balise avec ses classes et son texte (textContent : pas d'injection HTML)
+  function el(balise: string, classes = "", texte = "") {
+    const e = document.createElement(balise);
+    e.className = classes;
+    e.textContent = texte;
     return e;
   }
 
+  const deuxChiffres = (n: number) => String(n).padStart(2, "0");
+  // format des champs datetime-local : "2026-12-11T14:30"
+  const versChamp = (d: Date) =>
+    `${d.getFullYear()}-${deuxChiffres(d.getMonth() + 1)}-${deuxChiffres(d.getDate())}T${deuxChiffres(d.getHours())}:${deuxChiffres(d.getMinutes())}`;
+  const heure = (d: Date) => d.toLocaleTimeString("fr-BE", { hour: "2-digit", minute: "2-digit" });
+  const jourCourt = (d: Date) => d.toLocaleDateString("fr-BE", { day: "numeric", month: "short" });
+
+  function lundiDe(date: Date) {
+    const d = new Date(date);
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); // getDay() : 0 = dimanche
+    return d;
+  }
+
+  // couleur : moi en orange, les autres en rouge, pointillés = en attente, gris = bloqué par le comité
+  // (classes écrites en entier pour que Tailwind les trouve)
+  function style(r: Reservation, moi: string) {
+    if (r.statut === "indisponible") return "bg-slate-400 text-white";
+    if (r.statut === "en_attente") {
+      return r.id_sso === moi ? "border-2 border-dashed border-amber-700 bg-white text-amber-800" : "border-2 border-dashed border-rouge bg-white text-rouge";
+    }
+    return r.id_sso === moi ? "bg-amber-700 text-white" : "bg-rouge text-white";
+  }
+
+  // texte du bloc : qui (et le groupe) si acceptée, sinon « En attente » ou « Indisponible »
+  function texte(r: Reservation) {
+    const avecGroupe = (nom: string) => (r.groupe ? nom + " (" + r.groupe + ")" : nom);
+    if (r.statut === "acceptee") return avecGroupe(r.id_sso);
+    if (r.statut === "indisponible") return avecGroupe("Indisponible");
+    return "En attente";
+  }
+
   function initialiser(root: HTMLElement) {
-    if (root.dataset.pret === "1") return; // évite un double branchement
+    if (root.dataset.pret) return; // déjà fait sur cette page
     root.dataset.pret = "1";
 
-    const type = root.dataset.type!;
-    const idCible = Number(root.dataset.id);
-    const hDebut = Number(root.dataset.debut);
-    const hFin = Number(root.dataset.fin);
-    const ignores: string[] = JSON.parse(root.dataset.ignores ?? "[]");
-    const selectionActive = root.dataset.selection === "1";
-    const DEMI_HEURE = HAUTEUR_HEURE / 2; // on choisit les créneaux par pas de 30 min
-
-    // Créneau choisi par l'utilisateur (null tant qu'il n'a pas cliqué)
-    let choix: { debut: Date; fin: Date } | null = null;
-    // Pendant un glissement : la colonne du jour et l'heure de départ (ex: 14.5 = 14h30)
-    let glisse: { col: HTMLElement; jour: number; depart: number } | null = null;
-
+    const moi = root.dataset.moi ?? "";
     const grille = root.querySelector<HTMLElement>("[data-grille]")!;
-    const label = root.querySelector<HTMLElement>("[data-label]")!;
-
+    const titre = root.querySelector<HTMLElement>("[data-titre]")!;
     let lundi = lundiDe(new Date());
     let reservations: Reservation[] = [];
-    // Charge toutes les réservations depuis le PHP (backend/reservation/reservations_bd.php), on garde ensuite celles de ce calendrier
-    fetch(`/php/reservation/reservations_bd.php`)
-      .then((reponse) => reponse.json())
-      .then((donnees) => {
-        reservations = donnees;
-        dessiner();
-      })
-      .catch(() => {}); // si le PHP ne répond pas, le calendrier reste vide
-
-    function reservationsDeLaRessource() {
-      return reservations.filter((r) => {
-        const bonneCible =
-          type === "local" ? r.id_local === idCible : r.id_imprimante === idCible;
-        const etat = normaliser(r.statut);
-        return bonneCible && !ignores.includes(etat);
-      });
-    }
 
     function dessiner() {
       const dimanche = new Date(lundi);
       dimanche.setDate(lundi.getDate() + 6);
-      label.textContent = `Semaine du ${formatCourt(lundi)} au ${formatCourt(dimanche)}`;
+      titre.textContent = `Semaine du ${jourCourt(lundi)} au ${jourCourt(dimanche)}`;
 
-      const reservees = reservationsDeLaRessource();
-      const nbHeures = hFin - hDebut;
-      const hauteurTotale = nbHeures * HAUTEUR_HEURE;
-      const colonnes = "3rem repeat(7, minmax(0, 1fr))";
-      const aujourdhui = new Date().toDateString();
-
-      // --- En-tête : jours de la semaine ---
-      const entete = el("div", "grid border-b border-slate-200 text-center text-sm");
+      const colonnes = "3rem repeat(7, minmax(0, 1fr))"; // colonne des heures + 7 jours
+      const entete = el("div", "grid border-b border-slate-200 py-2 text-center text-sm font-semibold text-slate-600");
+      const corps = el("div", "grid");
       entete.style.gridTemplateColumns = colonnes;
+      corps.style.gridTemplateColumns = colonnes;
       entete.append(el("div"));
+
+      // colonne des heures
+      const heures = el("div", "relative text-right text-xs text-slate-500");
+      heures.style.height = 24 * H + "px";
+      for (let h = 1; h < 24; h++) {
+        const t = el("div", "absolute right-1 -translate-y-1/2", h + "h");
+        t.style.top = h * H + "px";
+        heures.append(t);
+      }
+      corps.append(heures);
+
+      // une colonne par jour
       for (let i = 0; i < 7; i++) {
         const jour = new Date(lundi);
         jour.setDate(lundi.getDate() + i);
-        const estAujourdhui = jour.toDateString() === aujourdhui;
-        const cellule = el(
-          "div",
-          "py-2 font-semibold " + (estAujourdhui ? "text-rouge" : "text-slate-600"),
-        );
-        cellule.append(el("div", "", JOURS[i]));
-        cellule.append(
-          el(
-            "div",
-            "mx-auto w-fit rounded-full px-2 text-xs " +
-              (estAujourdhui ? "bg-rouge text-white" : ""),
-            String(jour.getDate()),
-          ),
-        );
-        entete.append(cellule);
-      }
+        const lendemain = new Date(jour);
+        lendemain.setDate(jour.getDate() + 1);
 
-      // --- Corps : colonne des heures + 7 colonnes de jours ---
-      const corps = el("div", "grid");
-      corps.style.gridTemplateColumns = colonnes;
+        const estAujourdhui = jour.toDateString() === new Date().toDateString();
+        entete.append(el("div", estAujourdhui ? "text-rouge" : "", JOURS[i] + " " + jour.getDate()));
 
-      const colHeures = el("div", "relative text-right text-xs text-slate-500");
-      colHeures.style.height = `${hauteurTotale}px`;
-      for (let h = hDebut; h < hFin; h++) {
-        const t = el("div", "absolute right-1 -translate-y-1/2", `${h}h`);
-        t.style.top = `${(h - hDebut) * HAUTEUR_HEURE}px`;
-        if (h > hDebut) colHeures.append(t);
-      }
-      corps.append(colHeures);
+        const col = el("div", "relative border-l border-slate-200" + (root.dataset.selection ? " cursor-pointer select-none touch-none" : ""));
+        col.style.height = 24 * H + "px";
+        col.style.backgroundImage = `repeating-linear-gradient(transparent 0 ${H - 1}px, #e2e8f0 ${H - 1}px ${H}px)`; // une ligne par heure
+        col.dataset.jour = String(jour.getTime()); // début et fin du jour, pour la sélection
+        col.dataset.lendemain = String(lendemain.getTime());
 
-      for (let i = 0; i < 7; i++) {
-        const debutJour = new Date(lundi);
-        debutJour.setDate(lundi.getDate() + i);
-        debutJour.setHours(hDebut, 0, 0, 0);
-        const finJour = new Date(debutJour);
-        finJour.setHours(hFin, 0, 0, 0);
+        for (const r of reservations) {
+          // le morceau de la réservation qui tombe dans ce jour (une réservation peut passer minuit)
+          const debut = Math.max(new Date(r.debut).getTime(), jour.getTime());
+          const fin = Math.min(new Date(r.fin).getTime(), lendemain.getTime());
+          if (fin <= debut) continue;
 
-        const col = el("div", "relative border-l border-slate-200");
-        col.style.height = `${hauteurTotale}px`;
-        col.dataset.jour = String(debutJour.getTime()); // pour retrouver le jour au clic
-        if (selectionActive) {
-          col.classList.add("cursor-pointer", "select-none");
-          col.style.touchAction = "none"; // sur téléphone : glisser choisit au lieu de défiler
-        }
-        // Lignes horizontales : une par heure
-        col.style.backgroundImage = `repeating-linear-gradient(to bottom, transparent 0, transparent ${
-          HAUTEUR_HEURE - 1
-        }px, #e2e8f0 ${HAUTEUR_HEURE - 1}px, #e2e8f0 ${HAUTEUR_HEURE}px)`;
-
-        // Partie déjà passée de ce jour : grisée (on ne peut pas la réserver)
-        const passe = Math.min(Date.now(), finJour.getTime()) - debutJour.getTime();
-        if (selectionActive && passe > 0) {
-          const gris = el("div", "pointer-events-none absolute inset-x-0 top-0 bg-slate-200/70");
-          gris.style.height = `${(passe / 3_600_000) * HAUTEUR_HEURE}px`;
-          col.append(gris);
-        }
-
-        for (const r of reservees) {
-          const debut = lireDate(r.debut);
-          const fin = lireDate(r.fin);
-          // Partie de la réservation qui tombe dans ce jour (gère aussi les nuits)
-          const s = new Date(Math.max(debut.getTime(), debutJour.getTime()));
-          const e = new Date(Math.min(fin.getTime(), finJour.getTime()));
-          if (e <= s) continue;
-
-          const top = ((s.getTime() - debutJour.getTime()) / 3_600_000) * HAUTEUR_HEURE;
-          const hauteur = ((e.getTime() - s.getTime()) / 3_600_000) * HAUTEUR_HEURE;
-
-          const bloc = el(
-            "div",
-            "absolute inset-x-0.5 overflow-hidden rounded bg-rouge px-1 py-0.5 text-xs leading-tight text-white",
-          );
-          bloc.style.top = `${top}px`;
-          bloc.style.height = `${Math.max(hauteur - 1, 6)}px`;
-          bloc.title = `${formatHeure(debut)} – ${formatHeure(fin)}`;
-          bloc.append(el("div", "font-semibold", r.groupe || "Réservé"));
-          if (hauteur >= 40) {
-            bloc.append(el("div", "opacity-80", `${formatHeure(s)} – ${formatHeure(e)}`));
-          }
+          const bloc = el("div", "absolute inset-x-0.5 overflow-hidden rounded px-1 text-xs font-semibold " + style(r, moi), texte(r));
+          bloc.style.top = ((debut - jour.getTime()) / HEURE_MS) * H + "px";
+          bloc.style.height = ((fin - debut) / HEURE_MS) * H - 1 + "px";
+          bloc.title = heure(new Date(r.debut)) + " – " + heure(new Date(r.fin));
           col.append(bloc);
+        }
+
+        // le passé : voile gris transparent par-dessus (on voit encore les réservations dessous)
+        const passe = Math.min(Date.now(), lendemain.getTime()) - jour.getTime();
+        if (passe > 0) {
+          const voile = el("div", "pointer-events-none absolute inset-x-0 top-0 z-10 bg-slate-500/20");
+          voile.style.height = (passe / HEURE_MS) * H + "px";
+          col.append(voile);
         }
         corps.append(col);
       }
 
       grille.replaceChildren(entete, corps);
-      afficherChoix();
+      afficherChoix(); // le choix reste visible quand on change de semaine
     }
 
-    // ----- Sélection d'un créneau (seulement si l'option "selection" est activée) -----
-
-    // Dessine le rectangle du créneau choisi dans la bonne colonne
-    function afficherChoix() {
-      grille.querySelector("[data-choix]")?.remove();
-      if (!choix) return;
-      for (const col of grille.querySelectorAll<HTMLElement>("[data-jour]")) {
-        const debutJour = Number(col.dataset.jour);
-        const finJour = debutJour + (hFin - hDebut) * 3_600_000;
-        const d = choix.debut.getTime();
-        if (d < debutJour || d >= finJour) continue;
-
-        const top = ((d - debutJour) / 3_600_000) * HAUTEUR_HEURE;
-        const hauteur = ((choix.fin.getTime() - d) / 3_600_000) * HAUTEUR_HEURE;
-        const bloc = el(
-          "div",
-          "pointer-events-none absolute inset-x-0.5 z-10 rounded border-2 border-rouge bg-rouge/20 px-1 text-xs font-semibold text-rouge",
-          `${formatHeure(choix.debut)} – ${formatHeure(choix.fin)}`,
-        );
-        bloc.dataset.choix = "";
-        bloc.style.top = `${top}px`;
-        bloc.style.height = `${hauteur}px`;
-        col.append(bloc);
-      }
-    }
-
-    // Heure (par pas de 30 min) qui correspond à la position verticale du pointeur
-    function heureSous(col: HTMLElement, clientY: number): number {
-      const y = clientY - col.getBoundingClientRect().top;
-      const demi = Math.floor(y / DEMI_HEURE);
-      const max = (hFin - hDebut) * 2 - 1;
-      return hDebut + Math.min(Math.max(demi, 0), max) / 2;
-    }
-
-    // Transforme "jour + heure décimale" en vraie Date
-    const versDate = (jour: number, heure: number) =>
-      new Date(jour + (heure - hDebut) * 3_600_000);
-
-    // Le morceau [de, à[ de ce jour n'est pas passé et ne touche aucune réservation affichée
-    // (même pas une minute)
-    function estLibre(jour: number, de: number, a: number) {
-      const debut = versDate(jour, de).getTime();
-      const fin = versDate(jour, a).getTime();
-      if (debut < Date.now()) return false; // on ne réserve pas dans le passé
-      return reservationsDeLaRessource().every(
-        (r) => lireDate(r.fin).getTime() <= debut || lireDate(r.debut).getTime() >= fin,
-      );
-    }
-
-    if (selectionActive) {
-      // On appuie : créneau d'1 h qui commence à cette heure
-      grille.addEventListener("pointerdown", (e) => {
-        const col = (e.target as HTMLElement).closest<HTMLElement>("[data-jour]");
-        if (!col) return;
-        e.preventDefault();
-        const jour = Number(col.dataset.jour);
-        const depart = heureSous(col, e.clientY);
-        if (!estLibre(jour, depart, depart + 0.5)) return; // case déjà prise : on ignore le clic
-        glisse = { col, jour, depart };
-        // 1 h par défaut, ou 30 min si l'heure suivante est déjà prise
-        const finUneHeure = Math.min(depart + 1, hFin);
-        choix = {
-          debut: versDate(jour, depart),
-          fin: versDate(jour, estLibre(jour, depart, finUneHeure) ? finUneHeure : depart + 0.5),
-        };
-        grille.setPointerCapture(e.pointerId);
-        afficherChoix();
+    // les réservations de ce type, non refusées (backend/reservation/reservations_bd.php)
+    fetch("/php/reservation/reservations_bd.php?type=" + root.dataset.type)
+      .then((reponse) => reponse.json())
+      .then((donnees) => {
+        reservations = donnees;
+        dessiner();
       });
 
-      // On glisse : le créneau va du départ jusqu'à la case sous le pointeur
-      grille.addEventListener("pointermove", (e) => {
-        if (!glisse) return;
-        const h = heureSous(glisse.col, e.clientY);
-        if (h === glisse.depart) return;
-        // On agrandit le créneau demi-heure par demi-heure vers le pointeur,
-        // et on s'arrête dès qu'on touche une réservation
-        const { jour, depart } = glisse;
-        let de = depart;
-        let a = depart + 0.5;
-        while (a < h + 0.5 && estLibre(jour, a, a + 0.5)) a += 0.5; // vers le bas
-        while (de > h && estLibre(jour, de - 0.5, de)) de -= 0.5; // vers le haut
-        choix = { debut: versDate(jour, de), fin: versDate(jour, a) };
-        afficherChoix();
-      });
-
-      // On relâche : on prévient la page du créneau choisi
-      const terminer = () => {
-        if (!glisse || !choix) return;
-        glisse = null;
-        root.dispatchEvent(
-          new CustomEvent("creneau-choisi", {
-            detail: { type, id: idCible, ...choix },
-            bubbles: true,
-          }),
-        );
-      };
-      grille.addEventListener("pointerup", terminer);
-      grille.addEventListener("pointercancel", terminer);
-
-      // La page peut aussi imposer le créneau (ex: choisi dans des listes déroulantes) :
-      // document.dispatchEvent(new CustomEvent("afficher-creneau", { detail: { debut, fin } }))
-      document.addEventListener("afficher-creneau", (e) => {
-        if (!root.isConnected) return; // calendrier d'une ancienne page
-        const d = (e as CustomEvent).detail as { type: string; id: number; debut: Date; fin: Date };
-        if (d.type !== type || d.id !== idCible) return; // pas pour ce calendrier
-        choix = { debut: d.debut, fin: d.fin };
-        const semaine = lundiDe(d.debut);
-        if (semaine.getTime() !== lundi.getTime()) {
-          lundi = semaine; // on va à la semaine du créneau choisi
-          dessiner();
-        } else {
-          afficherChoix();
-        }
-      });
-    }
-
-    const changerSemaine = (jours: number) => {
-      lundi.setDate(lundi.getDate() + jours);
+    // boutons de semaine
+    root.querySelector("[data-precedente]")!.addEventListener("click", () => {
+      lundi.setDate(lundi.getDate() - 7);
       dessiner();
-    };
-    root.querySelector("[data-prev]")!.addEventListener("click", () => changerSemaine(-7));
-    root.querySelector("[data-next]")!.addEventListener("click", () => changerSemaine(7));
-    root.querySelector("[data-today]")!.addEventListener("click", () => {
+    });
+    root.querySelector("[data-suivante]")!.addEventListener("click", () => {
+      lundi.setDate(lundi.getDate() + 7);
+      dessiner();
+    });
+    root.querySelector("[data-aujourdhui]")!.addEventListener("click", () => {
       lundi = lundiDe(new Date());
       dessiner();
     });
 
-    dessiner();
+    // ----- sélection (seulement avec "selection") -----
+    let choix: { debut: number; fin: number } | null = null; // le créneau choisi, en millisecondes
+
+    // dessine le choix : un rectangle par jour touché (il peut passer minuit, comme une réservation)
+    function afficherChoix() {
+      grille.querySelectorAll("[data-choix]").forEach((c) => c.remove());
+      if (!choix) return;
+      for (const col of grille.querySelectorAll<HTMLElement>("[data-jour]")) {
+        const debut = Math.max(choix.debut, Number(col.dataset.jour));
+        const fin = Math.min(choix.fin, Number(col.dataset.lendemain));
+        if (fin <= debut) continue;
+        const bloc = el("div", "pointer-events-none absolute inset-x-0.5 z-20 rounded border-2 border-rouge bg-rouge/20 px-1 text-xs font-semibold text-rouge", heure(new Date(choix.debut)) + " – " + heure(new Date(choix.fin)));
+        bloc.dataset.choix = "";
+        bloc.style.top = ((debut - Number(col.dataset.jour)) / HEURE_MS) * H + "px";
+        bloc.style.height = ((fin - debut) / HEURE_MS) * H + "px";
+        col.append(bloc);
+      }
+    }
+
+    // retient le choix, remplit les champs debut et fin du formulaire et le dessine
+    function choisir(debut: number, fin: number) {
+      choix = { debut, fin };
+      document.querySelector<HTMLInputElement>("input[name=debut]")!.value = versChamp(new Date(debut));
+      document.querySelector<HTMLInputElement>("input[name=fin]")!.value = versChamp(new Date(fin));
+      afficherChoix();
+    }
+
+    // l'heure (arrondie à la demi-heure) sous le pointeur, dans n'importe quel jour, ou null
+    function heureSous(x: number, y: number) {
+      const col = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-jour]");
+      if (!col) return null;
+      const hauteur = y - col.getBoundingClientRect().top;
+      return Number(col.dataset.jour) + Math.floor(hauteur / (H / 2)) * (HEURE_MS / 2);
+    }
+
+    if (root.dataset.selection) {
+      let depart: number | null = null; // où on a appuyé
+
+      // on appuie : 1 h à partir de là
+      grille.addEventListener("pointerdown", (e) => {
+        const t = heureSous(e.clientX, e.clientY);
+        if (t === null) return;
+        e.preventDefault();
+        depart = t;
+        grille.setPointerCapture(e.pointerId); // on continue à suivre le pointeur même hors de la grille
+        choisir(t, t + HEURE_MS);
+      });
+
+      // on glisse : du départ jusqu'au pointeur, même sur un autre jour
+      grille.addEventListener("pointermove", (e) => {
+        if (depart === null) return;
+        const t = heureSous(e.clientX, e.clientY);
+        if (t === null || t === depart) return;
+        choisir(Math.min(depart, t), Math.max(depart, t) + HEURE_MS / 2);
+      });
+
+      // on relâche : fini (le PHP vérifiera que c'est libre)
+      grille.addEventListener("pointerup", () => (depart = null));
+    }
   }
 
-  // astro:page-load se déclenche au premier chargement ET après chaque
-  // navigation (Layout.astro utilise <ClientRouter />).
+  // astro:page-load : au premier chargement et après chaque navigation (ClientRouter du Layout)
   document.addEventListener("astro:page-load", () => {
-    document
-      .querySelectorAll<HTMLElement>("[data-calendrier]")
-      .forEach(initialiser);
+    document.querySelectorAll<HTMLElement>("[data-calendrier]").forEach(initialiser);
   });
 </script>

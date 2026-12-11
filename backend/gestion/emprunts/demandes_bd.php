@@ -2,7 +2,7 @@
 // demandes_bd.php :
 // permet d'afficher tous les paniers, c'est un copié collé presque de mes_demandes_bd
 
-require 'verifier_admin.php'; // parce que cette fois c'est uniquement réservé aux admins
+require '../verifier_admin.php'; // parce que cette fois c'est uniquement réservé aux admins
 
 // filtre facultatif demandes_bd.php?statut=pret dans l'url (vide = toutes les demandes)
 $statut = $_GET['statut'] ?? '';

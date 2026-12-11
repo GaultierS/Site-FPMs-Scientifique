@@ -3,6 +3,7 @@
 // liste des demandes d'emprunt (filtrées par statut), l'admin change leur statut avec des boutons
 
 import Layout from "@layouts/Layout.astro";
+import Onglets from "@components/Onglets.astro";
 
 // pas admin -> retour à l'accueil
 if (!Astro.cookies.get("est_admin")) {
@@ -16,17 +17,17 @@ const erreur = Astro.url.searchParams.get("erreur");
 // statut choisi dans l'url (/gestion/emprunts?statut=pret), vide = toutes les demandes
 const statut = Astro.url.searchParams.get("statut") ?? "";
 
-// le statut envoyé dans l'url et le texte affiché pour les boutons
-const filtres = [
-  { statut: "", texte: "Toutes" },
-  { statut: "en_attente", texte: "En attente" },
-  { statut: "pret", texte: "Prêtées" },
-  { statut: "rendu", texte: "Rendues" },
-  { statut: "refuse", texte: "Refusées" },
+// les onglets de filtre
+const onglets = [
+  { href: "/gestion/emprunts?statut=", texte: "Toutes" },
+  { href: "/gestion/emprunts?statut=en_attente", texte: "En attente" },
+  { href: "/gestion/emprunts?statut=pret", texte: "Prêtées" },
+  { href: "/gestion/emprunts?statut=rendu", texte: "Rendues" },
+  { href: "/gestion/emprunts?statut=refuse", texte: "Refusées" },
 ];
 
 // les demandes du statut choisi (on transmet le cookie pour que le PHP vérifie qu'on est admin)
-const reponse = await fetch("http://localhost:8000/gestion/demandes_bd.php?statut=" + statut, {
+const reponse = await fetch("http://localhost:8000/gestion/emprunts/demandes_bd.php?statut=" + statut, {
   headers: { cookie: Astro.request.headers.get("cookie") ?? "" },
 });
 const demandes = await reponse.json();
@@ -41,17 +42,8 @@ const demandes = await reponse.json();
       {ok && <p class="encadre-clair">Le statut a bien été changé.</p>}
       {erreur && <p class="encadre-clair text-rouge">Erreur lors du changement de statut.</p>}
 
-      <!-- filtre par statut, comme des onglets : celui choisi est en rouge et souligné -->
-      <div class="flex flex-wrap gap-6 border-b border-noir/10">
-        {filtres.map((filtre) => (
-          <a
-            href={"/gestion/emprunts?statut=" + filtre.statut}
-            class={filtre.statut == statut ? "border-b-2 border-rouge pb-2 font-medium text-rouge" : "pb-2 hover:text-rouge"}
-          >
-            {filtre.texte}
-          </a>
-        ))}
-      </div>
+      <!-- filtre par statut avec les onglets -->
+      <Onglets onglets={onglets} actif={"/gestion/emprunts?statut=" + statut} />
 
       <section class="encadre">
         {demandes.length == 0 ? (
@@ -63,9 +55,9 @@ const demandes = await reponse.json();
               <th>Qui</th>
               <th>Outils</th>
               <th>Statut</th>
-              <th>Actions</th>
+              <th></th>
             </tr>
-            {demandes.map((demande) => (
+            {demandes.map((demande: any) => (
               <tr>
                 <td>{demande.date}</td>
                 <td>{demande.id_sso}</td>
@@ -74,7 +66,7 @@ const demandes = await reponse.json();
                 <td class="flex flex-wrap gap-2">
                   <!-- en attente : on valide et le matériel est préparé et donné -->
                   {demande.statut == "en_attente" && (
-                    <form method="POST" action="/php/gestion/changer_statut_demande.php">
+                    <form method="POST" action="/php/gestion/emprunts/changer_statut_demande.php">
                       <input type="hidden" name="id_panier" value={demande.id_panier} />
                       <input type="hidden" name="statut" value="pret" />
                       <button class="bouton-rouge petit">Prêt</button>
@@ -82,7 +74,7 @@ const demandes = await reponse.json();
                   )}
                   <!-- prêtée : le matériel est revenu (le stock est remis) -->
                   {demande.statut == "pret" && (
-                    <form method="POST" action="/php/gestion/changer_statut_demande.php">
+                    <form method="POST" action="/php/gestion/emprunts/changer_statut_demande.php">
                       <input type="hidden" name="id_panier" value={demande.id_panier} />
                       <input type="hidden" name="statut" value="rendu" />
                       <button class="bouton-rouge petit">Rendu</button>
@@ -90,7 +82,7 @@ const demandes = await reponse.json();
                   )}
                   <!-- refuser tant que le matériel n'est pas sorti (le stock est remis) -->
                   {demande.statut == "en_attente" && (
-                    <form method="POST" action="/php/gestion/changer_statut_demande.php">
+                    <form method="POST" action="/php/gestion/emprunts/changer_statut_demande.php">
                       <input type="hidden" name="id_panier" value={demande.id_panier} />
                       <input type="hidden" name="statut" value="refuse" />
                       <button class="bouton-blanc petit">Refuser</button>

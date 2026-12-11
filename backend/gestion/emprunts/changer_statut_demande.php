@@ -2,7 +2,7 @@
 // changer_statut_demande.php :
 // l'admin change le statut d'une demande d'emprunt (pret, rendu, refuse)
 
-require 'verifier_admin.php'; // Faut toujours être admin
+require '../verifier_admin.php'; // Faut toujours être admin
 
 // les champs du formulaire cachés de la page admin
 $id_panier = $_POST['id_panier'];
@@ -31,6 +31,13 @@ try {
                     WHERE id_outil = :id_outil";
             $requete = $base->prepare($sql);
             $requete->execute(['quantite' => $ligne['quantite'], 'id_outil' => $ligne['id_outil']]);
+
+            // retour dans le stock dans l'historique
+            $sql = "INSERT INTO scientifique.mouvement_outil (id_outil, id_sso, quantite, motif)
+                    VALUES (:id_outil, :id_sso, :quantite, :motif)";
+            $requete = $base->prepare($sql);
+            $requete->execute(['id_outil' => $ligne['id_outil'], 'id_sso' => $_SESSION['id_sso'],
+                               'quantite' => $ligne['quantite'], 'motif' => 'Demande n°' . $id_panier . ' : ' . $statut]);
         }
     }
 

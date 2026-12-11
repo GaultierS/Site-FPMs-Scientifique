@@ -16,6 +16,10 @@ const reponseImpressions = await fetch("http://localhost:8000/impression/mes_imp
   headers: { cookie: Astro.request.headers.get("cookie") ?? "" },
 });
 const impressions = await reponseImpressions.json();
+
+// les couleurs proposées par le comité
+const reponseCouleurs = await fetch("http://localhost:8000/impression/couleurs_bd.php");
+const couleurs = await reponseCouleurs.json();
 ---
 
 <Layout title="Déposer un fichier 3D">
@@ -54,8 +58,10 @@ const impressions = await reponseImpressions.json();
         </label>
 
         <label class="flex flex-col gap-2">
-          <strong>Couleur souhaitée (facultatif)</strong>
-          <input name="couleur" class="champ" placeholder="Ex : rouge" />
+          <strong>Couleur souhaitée</strong>
+          <select name="couleur" required class="champ">
+            {couleurs.map((couleur: any) => <option value={couleur.nom}>{couleur.nom}</option>)}
+          </select>
         </label>
 
         <label class="flex flex-col gap-2">

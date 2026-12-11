@@ -4,7 +4,6 @@
 
 import Layout from "@layouts/Layout.astro";
 import Calendrier from "@components/Calendrier.astro";
-import ChoixCreneau from "@components/ChoixCreneau.astro";
 
 // Regarder si l'utilisateur est connecté avec le cookie
 const connecte = Astro.cookies.get("id_sso");
@@ -20,15 +19,15 @@ const erreur = Astro.url.searchParams.get("erreur");
       <h1>Réservation du local</h1>
 
       <section class="encadre">
-        <p>Choisis un créneau libre en cliquant (ou en glissant) dans le calendrier, ou remplis le début et la fin en dessous.</p>
+        <p>Choisis un créneau libre en cliquant ou en glissant dans le calendrier (même sur plusieurs jours), ou remplis le début et la fin en dessous.</p>
         <p>Les cases rouges sont déjà réservées.</p>
       </section>
 
-      {ok && <p class="encadre-clair">Ta réservation est enregistrée.</p>}
+      {ok && <p class="encadre-clair">Votre réservation est enregistrée, elle est en attente de validation par le comité.</p>}
       {erreur && <p class="encadre-clair text-rouge">Erreur lors de la réservation : créneau déjà pris, dans le passé ou fin avant le début.</p>}
 
       <!-- le calendrier du local (id 1), on peut y choisir un créneau -->
-      <Calendrier type="local" id={1} selection />
+      <Calendrier type="local" selection />
 
       <!-- le formulaire est envoyé au PHP qui vérifie et enregistre la réservation -->
       <form method="POST" action="/php/reservation/confirmer_reservation.php" class="encadre space-y-4">
@@ -36,8 +35,17 @@ const erreur = Astro.url.searchParams.get("erreur");
         <input type="hidden" name="type" value="local" />
         <h2>Ma réservation</h2>
 
-        <!-- début et fin (remplis aussi par un clic dans le calendrier) -->
-        <ChoixCreneau type="local" id={1} />
+        <!-- début et fin : remplis à la main ou par un clic dans le calendrier (step 900 = par quart d'heure) -->
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="flex flex-col gap-2">
+            <strong>Début</strong>
+            <input type="datetime-local" name="debut" step="900" required class="champ" />
+          </label>
+          <label class="flex flex-col gap-2">
+            <strong>Fin</strong>
+            <input type="datetime-local" name="fin" step="900" required class="champ" />
+          </label>
+        </div>
 
         <label class="flex flex-col gap-2">
           <strong>Groupe (facultatif)</strong>
