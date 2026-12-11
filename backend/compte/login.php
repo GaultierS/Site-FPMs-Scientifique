@@ -13,7 +13,8 @@ $comptes = [
     'raphael'  => 'admin',
     'antonin'  => 'admin',
     'romain'   => 'admin',
-    'baptiste' => 'admin'
+    'baptiste' => 'admin',
+    'admin'    => 'admin'
 ];
 
 // Lecture du formulaire de la page de connexion
@@ -40,9 +41,18 @@ if ($requete->fetchColumn() == 0) { // Si count = 0 -> nouvel utilisateur
     $requete->execute(['id_sso' => $id_sso]);
 }
 
+// check si admin
+$sql = "SELECT est_admin FROM scientifique.utilisateur WHERE id_sso = :id_sso";
+$requete = $base->prepare($sql);
+$requete->execute(['id_sso' => $id_sso]);
+$est_admin = $requete->fetchColumn();
+
 // on retient qui est connecté
 $_SESSION['id_sso'] = $id_sso;        // Pour le PHP      : id_sso gardé dans la session, côté serveur
 setcookie('id_sso', $id_sso, 0, '/'); // pour le frontend : le navigateur garde l'id_sso dans un cookie
+if ($est_admin) {
+    setcookie('est_admin', '1', 0, '/'); // affiche le lien Admin
+}
 
 header('Location: /');
 ?>
