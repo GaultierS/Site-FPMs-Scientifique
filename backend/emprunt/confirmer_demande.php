@@ -37,7 +37,7 @@ try {
             $requete->execute(['quantite' => $quantite, 'id_outil' => $id_outil]);
 
             // sortie du stock dans l'historique
-            $sql = "INSERT INTO scientifique.mouvement_outil (id_outil, id_sso, quantite, motif)
+            $sql = "INSERT INTO scientifique.variation_stock_outil (id_outil, id_sso, quantite, motif)
                     VALUES (:id_outil, :id_sso, :quantite, :motif)";
             $requete = $base->prepare($sql);
             $requete->execute(['id_outil' => $id_outil, 'id_sso' => $id_sso, 'quantite' => -$quantite,

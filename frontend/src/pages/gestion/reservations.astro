@@ -13,7 +13,7 @@ if (!Astro.cookies.get("est_admin")) {
 
 const ok = Astro.url.searchParams.get("ok");
 const erreur = Astro.url.searchParams.get("erreur");
-const type = Astro.url.searchParams.get("type") ?? "local";
+const type = Astro.url.searchParams.get("type") == "imprimante" ? "imprimante" : "local";
 
 // un onglet par ressource
 const onglets = [

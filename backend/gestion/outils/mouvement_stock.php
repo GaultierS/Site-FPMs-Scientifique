@@ -19,7 +19,7 @@ try {
     $requete = $base->prepare($sql);
     $requete->execute(['quantite' => $quantite, 'id_outil' => $id_outil]);
 
-    $sql = "INSERT INTO scientifique.mouvement_outil (id_outil, id_sso, quantite, motif)
+    $sql = "INSERT INTO scientifique.variation_stock_outil (id_outil, id_sso, quantite, motif)
             VALUES (:id_outil, :id_sso, :quantite, :motif)";
     $requete = $base->prepare($sql);
     $requete->execute(['id_outil' => $id_outil, 'id_sso' => $_SESSION['id_sso'],
