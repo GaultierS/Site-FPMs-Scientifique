@@ -7,7 +7,6 @@ CREATE TABLE scientifique.couleur (
 CREATE TABLE scientifique.impression (
     id_impression   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_sso          TEXT NOT NULL REFERENCES scientifique.utilisateur (id_sso),
-    id_imprimante   INTEGER REFERENCES scientifique.imprimante (id_imprimante),  -- vide tant que pas choisie
     nom_fichier     TEXT NOT NULL,
     fichier         BYTEA NOT NULL,                                               -- le contenu du fichier STL / 3MF
     couleur         TEXT NOT NULL,                                                -- pas de clé étrangère : une couleur supprimée reste dans les anciennes demandes

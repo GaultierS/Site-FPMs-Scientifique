@@ -5,11 +5,11 @@
 require '../verifier_admin.php';
 
 // une case à cocher n'est envoyée que si elle est cochée
-$multi_filament = isset($_POST['multi_filament']) ? 'true' : 'false'; // vrai si envoyé sinon faux
+$ams = isset($_POST['ams']) ? 'true' : 'false'; // vrai si envoyé sinon faux
 
-$sql = "INSERT INTO scientifique.imprimante (modele, multi_filament) VALUES (:modele, :multi_filament)";
+$sql = "INSERT INTO scientifique.imprimante (modele, ams) VALUES (:modele, :ams)";
 $requete = $base->prepare($sql);
-$requete->execute(['modele' => $_POST['modele'], 'multi_filament' => $multi_filament]);
+$requete->execute(['modele' => $_POST['modele'], 'ams' => $ams]);
 
 header('Location: /gestion/ressources?ok=1');
 ?>
