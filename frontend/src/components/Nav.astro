@@ -9,8 +9,10 @@ const navItems = [
   { title: "Emprunt d'outils", href: "/emprunt" },
 ];
 
-// cookie posé par login.php : vide si personne n'est connecté
+// cookie posé de login.php qui est vide si personne n'est connecté
 const idSso = Astro.cookies.get("id_sso")?.value;
+// cookie admin si on affiche le panel admin
+const estAdmin = Astro.cookies.get("est_admin");
 ---
 
 <header class="sticky top-0 z-20 bg-white font-semibold text-noir">
@@ -41,6 +43,11 @@ const idSso = Astro.cookies.get("id_sso")?.value;
           </li>
         ))
       }
+      {estAdmin && (
+        <li class="mx-auto flex items-center justify-center">
+          <a class="px-1 py-1 text-rouge" href="/gestion">Gestion</a>
+        </li>
+      )}
       <li class="mx-auto flex items-center justify-center">
         {idSso ? (
           <a class="bouton-blanc" href="/connexion">{idSso}</a>
@@ -102,6 +109,11 @@ const idSso = Astro.cookies.get("id_sso")?.value;
           </li>
         ))
       }
+      {estAdmin && (
+        <li class="flex flex-col space-y-4">
+          <a class="px-1 py-1 text-rouge" href="/gestion">Gestion</a>
+        </li>
+      )}
       <li class="flex flex-col gap-2">
         {idSso ? (
           <a class="bouton-blanc text-center" href="/connexion">{idSso}</a>

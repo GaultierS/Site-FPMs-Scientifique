@@ -11,7 +11,7 @@ CREATE TABLE scientifique.panier (
     id_panier      INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_sso         TEXT NOT NULL REFERENCES scientifique.utilisateur (id_sso),
     statut         TEXT NOT NULL DEFAULT 'en_attente'
-                   CHECK (statut IN ('en_attente', 'valide', 'pret', 'rendu', 'refuse')),
+                   CHECK (statut IN ('en_attente', 'pret', 'rendu', 'refuse')),
     date_creation  TIMESTAMPTZ NOT NULL DEFAULT now(),
     commentaire    TEXT
 );
