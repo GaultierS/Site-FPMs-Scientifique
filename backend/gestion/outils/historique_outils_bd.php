@@ -4,11 +4,11 @@
 
 require '../verifier_admin.php';
 
-$sql = "SELECT to_char(m.date_mouvement AT TIME ZONE 'Europe/Brussels', 'DD/MM/YYYY HH24:MI') AS date,
-               o.nom, m.id_sso, m.quantite, m.motif
-        FROM scientifique.mouvement_outil m
-        JOIN scientifique.outil o ON o.id_outil = m.id_outil
-        ORDER BY m.date_mouvement DESC";
+$sql = "SELECT to_char(v.date_variation AT TIME ZONE 'Europe/Brussels', 'DD/MM/YYYY HH24:MI') AS date,
+               o.nom, v.id_sso, v.quantite, v.motif
+        FROM scientifique.variation_stock_outil v
+        JOIN scientifique.outil o ON o.id_outil = v.id_outil
+        ORDER BY v.date_variation DESC";
 $requete = $base->prepare($sql);
 $requete->execute();
 

@@ -7,14 +7,20 @@ require '../connexion.php';
 
 // faux SSO : les comptes de test (identifiant => mot de passe)
 $comptes = [
-    'gaultier' => 'admin',
-    'elisa'    => 'admin',
-    'hugo'     => 'admin',
-    'raphael'  => 'admin',
+    'user1'    => 'user1',
+    'user2'    => 'user2',
+    'user3'    => 'user3',
+    'user4'    => 'user4',
+    'user5'    => 'user5',
+    'user6'    => 'user6',
+    'gaultier' => 'iguser',
+    'elisa'    => 'iguser',
+    'hugo'     => 'iguser',
+    'raphael'  => 'iguser',
     'antonin'  => 'admin',
     'romain'   => 'admin',
     'baptiste' => 'admin',
-    'admin'    => 'admin'
+    'admin'    => 'igadmin'
 ];
 
 // Lecture du formulaire de la page de connexion

@@ -33,7 +33,7 @@ try {
             $requete->execute(['quantite' => $ligne['quantite'], 'id_outil' => $ligne['id_outil']]);
 
             // retour dans le stock dans l'historique
-            $sql = "INSERT INTO scientifique.mouvement_outil (id_outil, id_sso, quantite, motif)
+            $sql = "INSERT INTO scientifique.variation_stock_outil (id_outil, id_sso, quantite, motif)
                     VALUES (:id_outil, :id_sso, :quantite, :motif)";
             $requete = $base->prepare($sql);
             $requete->execute(['id_outil' => $ligne['id_outil'], 'id_sso' => $_SESSION['id_sso'],
