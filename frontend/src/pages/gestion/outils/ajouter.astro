@@ -35,10 +35,12 @@ const erreur = Astro.url.searchParams.get("erreur");
       <form method="POST" action="/php/gestion/outils/ajouter_outil.php" enctype="multipart/form-data" class="grid gap-6 md:grid-cols-2">
         <div class="encadre space-y-4">
           <h2>Photo</h2>
-          <div class="photo rounded-lg">Pas de photo</div>
+          <!-- aperçu : la photo choisie s'affiche ici avant l'envoi -->
+          <img id="apercu" alt="Aperçu" class="photo hidden rounded-lg" />
+          <div id="sans-photo" class="photo rounded-lg">Pas de photo</div>
           <label class="flex flex-col gap-2">
             <strong>Ajouter une photo (facultatif)</strong>
-            <input type="file" name="photo" accept="image/*" class="text-sm file:mr-3 file:rounded-lg file:border-2 file:border-rouge file:bg-white file:px-3 file:py-1 file:text-rouge" />
+            <input type="file" name="photo" accept="image/*" onchange="document.getElementById('apercu').src = URL.createObjectURL(this.files[0]); document.getElementById('apercu').classList.remove('hidden'); document.getElementById('sans-photo')?.remove()" class="text-sm file:mr-3 file:rounded-lg file:border-2 file:border-rouge file:bg-white file:px-3 file:py-1 file:text-rouge" />
           </label>
         </div>
 

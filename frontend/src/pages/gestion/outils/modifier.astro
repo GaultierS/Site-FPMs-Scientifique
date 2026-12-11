@@ -37,15 +37,19 @@ if (!outil) {
         <!-- photo -->
         <form method="POST" action="/php/gestion/outils/changer_photo.php" enctype="multipart/form-data" class="encadre space-y-4">
           <h2>Photo</h2>
+          <!-- la photo actuelle, remplacée par l'aperçu quand on choisit un fichier -->
           {outil.a_photo ? (
-            <img src={"/php/emprunt/photo.php?id_outil=" + outil.id_outil} alt={outil.nom} class="photo rounded-lg" />
+            <img id="apercu" src={"/php/emprunt/photo.php?id_outil=" + outil.id_outil} alt={outil.nom} class="photo rounded-lg" />
           ) : (
-            <div class="photo rounded-lg">Pas de photo</div>
+            <>
+              <img id="apercu" alt="Aperçu" class="photo hidden rounded-lg" />
+              <div id="sans-photo" class="photo rounded-lg">Pas de photo</div>
+            </>
           )}
           <input type="hidden" name="id_outil" value={outil.id_outil} />
           <label class="flex flex-col gap-2">
             <strong>{outil.a_photo ? "Remplacer la photo" : "Ajouter une photo"}</strong>
-            <input type="file" name="photo" accept="image/*" required class="text-sm file:mr-3 file:rounded-lg file:border-2 file:border-rouge file:bg-white file:px-3 file:py-1 file:text-rouge" />
+            <input type="file" name="photo" accept="image/*" required onchange="document.getElementById('apercu').src = URL.createObjectURL(this.files[0]); document.getElementById('apercu').classList.remove('hidden'); document.getElementById('sans-photo')?.remove()" class="text-sm file:mr-3 file:rounded-lg file:border-2 file:border-rouge file:bg-white file:px-3 file:py-1 file:text-rouge" />
           </label>
           <button class="bouton-rouge w-full">Enregistrer la photo</button>
         </form>
