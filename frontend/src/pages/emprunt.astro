@@ -49,8 +49,8 @@ const demandes = await reponseDemandes.json();
         <ul class="grille">
           {outils.map((outil: any) => (
             <li class="carte-image">
-              {outil.photo ? (
-                <img src={outil.photo} alt={outil.nom} class="photo" />
+              {outil.a_photo ? (
+                <img src={"/php/emprunt/photo.php?id_outil=" + outil.id_outil} alt={outil.nom} class="photo" />
               ) : (
                 <div class="photo">Pas de photo</div>
               )}

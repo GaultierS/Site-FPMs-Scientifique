@@ -7,7 +7,8 @@ require '../connexion.php';
 // recherche facultative outils_bd.php?recherche=mar dans l'url
 $recherche = $_GET['recherche'] ?? '';
 
-$sql = "SELECT id_outil, nom, quantite_disponible, photo
+$sql = "SELECT id_outil, nom, quantite_disponible,
+               photo IS NOT NULL AS a_photo
         FROM scientifique.outil
         WHERE nom ILIKE :recherche -- ILIKE check sans faire attention aux majuscules
         ORDER BY nom";             // Ordre alphabétique

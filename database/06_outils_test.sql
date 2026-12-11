@@ -1,8 +1,8 @@
--- outils de test (photos dans frontend/public/outils/)
-INSERT INTO scientifique.outil (nom, quantite_disponible, photo) VALUES
-  ('Marteau',           2, '/outils/marteau.jpg'),
-  ('Scie à métaux',     1, '/outils/scie-a-metaux.jpg'),
-  ('Coupe-boulons',     1, '/outils/coupe-boulons.jpg'),
-  ('Pince universelle', 2, '/outils/pince-universelle.jpg'),
-  ('Perceuse-visseuse', 1, '/outils/perceuse-visseuse.jpg')
+-- outils de test (les photos s'ajoutent depuis la page Gestion > Outils, images dans frontend/public/outils/)
+INSERT INTO scientifique.outil (nom, quantite_disponible) VALUES
+  ('Marteau',           2),
+  ('Scie à métaux',     1),
+  ('Coupe-boulons',     1),
+  ('Pince universelle', 2),
+  ('Perceuse-visseuse', 1)
 ON CONFLICT (nom) DO NOTHING;

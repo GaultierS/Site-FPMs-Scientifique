@@ -1,0 +1,24 @@
+---
+// Onglets.astro :
+// barre d'onglets de lien comme sous navigation
+// celui de la page actuelle est en rouge et souligné
+// utilisation : <Onglets onglets={[{ href: "/gestion/outils", texte: "Stock" }, ...]} actif="/gestion/outils" />
+
+interface Props {
+  onglets: { href: string; texte: string }[];
+  actif: string; // le href de l'onglet de la page actuelle
+}
+
+const { onglets, actif } = Astro.props;
+---
+
+<div class="flex flex-wrap gap-6 border-b border-noir/10">
+  {onglets.map((onglet) => (
+    <a
+      href={onglet.href}
+      class={onglet.href == actif ? "border-b-2 border-rouge pb-2 font-medium text-rouge" : "pb-2 hover:text-rouge"}
+    >
+      {onglet.texte}
+    </a>
+  ))}
+</div>

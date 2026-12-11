@@ -1,0 +1,86 @@
+---
+// gestion/outils/modifier.astro :
+// un outil : son nom, sa photo et ajouter / retirer des exemplaires
+
+import Layout from "@layouts/Layout.astro";
+
+// pas admin -> retour à l'accueil
+if (!Astro.cookies.get("est_admin")) {
+  return Astro.redirect("/");
+}
+
+const id = Astro.url.searchParams.get("id");
+const ok = Astro.url.searchParams.get("ok");
+const erreur = Astro.url.searchParams.get("erreur");
+
+// on prend la liste des outils et on garde celui qui a cet id
+const reponseOutils = await fetch("http://localhost:8000/emprunt/outils_bd.php");
+const outils = await reponseOutils.json();
+const outil = outils.find((o: any) => o.id_outil == id);
+
+// outil inconnu -> retour à la liste
+if (!outil) {
+  return Astro.redirect("/gestion/outils");
+}
+---
+
+<Layout title={"Modifier : " + outil.nom}>
+  <main class="page">
+    <div class="colonne">
+      <a href="/gestion/outils" class="bouton-blanc petit inline-block text-sm">← Retour</a>
+      <h1>{outil.nom}</h1>
+
+      {ok && <p class="encadre-clair">C'est enregistré.</p>}
+      {erreur && <p class="encadre-clair text-rouge">Erreur : nom déjà utilisé, stock insuffisant, quantité de 0, ou photo manquante ou trop lourde.</p>}
+
+      <div class="grid gap-6 md:grid-cols-2">
+        <!-- photo -->
+        <form method="POST" action="/php/gestion/changer_photo.php" enctype="multipart/form-data" class="encadre space-y-4">
+          <h2>Photo</h2>
+          {outil.a_photo ? (
+            <img src={"/php/emprunt/photo.php?id_outil=" + outil.id_outil} alt={outil.nom} class="photo rounded-lg" />
+          ) : (
+            <div class="photo rounded-lg">Pas de photo</div>
+          )}
+          <input type="hidden" name="id_outil" value={outil.id_outil} />
+          <label class="flex flex-col gap-2">
+            <strong>{outil.a_photo ? "Remplacer la photo" : "Ajouter une photo"}</strong>
+            <input type="file" name="photo" accept="image/*" required class="text-sm file:mr-3 file:rounded-lg file:border-2 file:border-rouge file:bg-white file:px-3 file:py-1 file:text-rouge" />
+          </label>
+          <button class="bouton-rouge w-full">Enregistrer la photo</button>
+        </form>
+
+        <!-- à droite : le nom puis le stock -->
+        <div class="space-y-6">
+          <!-- renommer l'outil -->
+          <form method="POST" action="/php/gestion/changer_nom.php" class="encadre space-y-4">
+            <h2>Nom</h2>
+            <input type="hidden" name="id_outil" value={outil.id_outil} />
+            <div class="flex gap-2">
+              <input name="nom" value={outil.nom} class="champ w-full" required />
+              <button class="bouton-rouge">Renommer</button>
+            </div>
+          </form>
+
+          <!-- ajouter ou retirer des exemplaires -->
+          <form method="POST" action="/php/gestion/mouvement_stock.php" class="encadre space-y-4">
+            <h2>Stock : {outil.quantite_disponible}</h2>
+            <input type="hidden" name="id_outil" value={outil.id_outil} />
+            <label class="flex flex-col gap-2">
+              <strong>Exemplaires à ajouter ou retirer</strong>
+              <input type="number" name="quantite" value="1" class="champ" required />
+              <div class="text-sm">
+                Ce n'est pas le nouveau stock. C'est une variation de stock.
+              </div>
+            </label>
+            <label class="flex flex-col gap-2">
+              <strong>Motif</strong>
+              <input name="motif" class="champ" placeholder="Ex : achat, inventaire, cassé, perdu..." required />
+            </label>
+            <button class="bouton-rouge w-full">Enregistrer le mouvement</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+</Layout>

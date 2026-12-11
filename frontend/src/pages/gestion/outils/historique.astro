@@ -1,0 +1,62 @@
+---
+// gestion/outils/historique.astro :
+// toutes les entrées et sorties d'outils (copie de l'historique de modifier.astro, pour tous les outils)
+
+import Layout from "@layouts/Layout.astro";
+import Onglets from "@components/Onglets.astro";
+
+// les onglets des pages outils
+const onglets = [
+  { href: "/gestion/outils", texte: "Stock" },
+  { href: "/gestion/outils/ajouter", texte: "Ajouter un outil" },
+  { href: "/gestion/outils/historique", texte: "Historique" },
+];
+
+// pas admin -> retour à l'accueil
+if (!Astro.cookies.get("est_admin")) {
+  return Astro.redirect("/");
+}
+
+const reponse = await fetch("http://localhost:8000/gestion/historique_outils_bd.php", {
+  headers: { cookie: Astro.request.headers.get("cookie") ?? "" },
+});
+const historique = await reponse.json();
+---
+
+<Layout title="Historique des outils">
+  <main class="page">
+    <div class="colonne">
+      <a href="/gestion" class="bouton-blanc petit inline-block text-sm">← Retour</a>
+      <h1>Gestion des outils</h1>
+
+      <Onglets onglets={onglets} actif="/gestion/outils/historique" />
+
+      <section class="encadre">
+        {historique.length == 0 ? (
+          <p>Aucun mouvement.</p>
+        ) : (
+          <table class="tableau">
+            <tr>
+              <th>Date</th>
+              <th>Outil</th>
+              <th>Qui</th>
+              <th>Quantité</th>
+              <th>Motif</th>
+            </tr>
+            {historique.map((mouvement: any) => (
+              <tr>
+                <td>{mouvement.date}</td>
+                <td>{mouvement.nom}</td>
+                <td>{mouvement.id_sso}</td>
+                <td class={mouvement.quantite > 0 ? "text-green-700" : "text-rouge"}>
+                  {mouvement.quantite > 0 ? "+" + mouvement.quantite : mouvement.quantite}
+                </td>
+                <td>{mouvement.motif}</td>
+              </tr>
+            ))}
+          </table>
+        )}
+      </section>
+    </div>
+  </main>
+</Layout>
