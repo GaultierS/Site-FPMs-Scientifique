@@ -51,7 +51,7 @@ import { comite, developpeurs, instagram, mail, siteFede } from "../constantes";
       <h4 class="mb-4 mt-0 font-semibold">Le comité</h4>
       <ul class="flex flex-col gap-2">
         {comite.map((membre) => (
-          <li>{membre.name} ({membre.role})</li>
+          <li>{membre.role} : {membre.name}</li>
         ))}
       </ul>
     </div>
