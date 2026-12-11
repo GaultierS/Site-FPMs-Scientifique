@@ -6,7 +6,7 @@
 //
 // Exemples :
 //   <CalendrierReservation type="local" id={1} />
-//   <CalendrierReservation type="imprimante" id={2} heureDebut={9} heureFin={20} />
+//   <CalendrierReservation type="impression" id={1} heureDebut={9} heureFin={20} />
 //   <CalendrierReservation type="local" id={1} selection />
 //
 // Avec "selection", on peut cliquer (ou glisser) dans la grille pour choisir un créneau.
@@ -15,7 +15,7 @@
 // Le composant <ChoixCreneau type=... id=... /> s'occupe de tout ça.
 
 interface Props {
-  type: "local" | "imprimante";
+  type: "local" | "impression"; // local 700 ou imprimante
   id: number;
   heureDebut?: number; // première heure affichée
   heureFin?: number; // dernière heure affichée
@@ -108,9 +108,9 @@ const {
   type Reservation = {
     debut: string;
     fin: string;
-    groupe: string | null;
-    id_imprimante: number | null;
-    id_local: number | null;
+    groupe?: string | null;
+    id_imprimante?: number;
+    id_local?: number;
     statut: string;
   };
 
@@ -163,8 +163,8 @@ const {
 
     let lundi = lundiDe(new Date());
     let reservations: Reservation[] = [];
-    // Charge les réservations depuis le PHP (backend/local/reservations_bd.php, backend/imprimante/reservations_bd.php...)
-    fetch(`/php/${type}/reservations_bd.php`)
+    // Charge toutes les réservations depuis le PHP (backend/reservation/reservations_bd.php), on garde ensuite celles de ce calendrier
+    fetch(`/php/reservation/reservations_bd.php`)
       .then((reponse) => reponse.json())
       .then((donnees) => {
         reservations = donnees;

@@ -1,0 +1,57 @@
+---
+// impression/reservation.astro :
+// page de réservation de l'imprimante 3D (même fonctionnement que local.astro)
+
+import Layout from "@layouts/Layout.astro";
+import Calendrier from "@components/Calendrier.astro";
+import ChoixCreneau from "@components/ChoixCreneau.astro";
+
+// Regarder si l'utilisateur est connecté avec le cookie
+const connecte = Astro.cookies.get("id_sso");
+
+// On cherche les infos dans l'url : si une réservation a été enregistrée (ok) ou si il y a eu une erreur (erreur)
+const ok = Astro.url.searchParams.get("ok");
+const erreur = Astro.url.searchParams.get("erreur");
+---
+
+<Layout title="Réservation de l'imprimante 3D">
+  <main class="page">
+    <div class="colonne">
+      <a href="/impression" class="bouton-blanc petit inline-block text-sm">← Retour</a>
+      <h1>Réservation de l'imprimante 3D</h1>
+
+      <section class="encadre">
+        <h2>Réserver un créneau</h2>
+        <p>Consultez les disponibilités de l'imprimante 3D et sélectionnez un créneau afin de réaliser vous-même votre impression au local du Cercle Scientifique.</p>
+      </section>
+
+      {ok && <p class="encadre-clair">Votre réservation est enregistrée.</p>}
+      {erreur && <p class="encadre-clair text-rouge">Erreur lors de la réservation : créneau déjà pris, dans le passé ou fin avant le début.</p>}
+
+      <!-- le calendrier de l'imprimante (id 1), on peut y choisir un créneau -->
+      <Calendrier type="impression" id={1} selection />
+
+      <!-- le formulaire est envoyé au PHP qui vérifie et enregistre la réservation -->
+      <form method="POST" action="/php/reservation/confirmer_reservation.php" class="encadre space-y-4">
+        <!-- dit au PHP si on réserve le local ou l'imprimante -->
+        <input type="hidden" name="type" value="imprimante" />
+        <h2>Votre réservation</h2>
+        <p>Indiquez les dates et heures auxquelles vous souhaitez utiliser l'imprimante 3D.</p>
+
+        <!-- début et fin (remplis aussi par un clic dans le calendrier) -->
+        <ChoixCreneau type="impression" id={1} />
+
+        <label class="flex flex-col gap-2">
+          <strong>Informations complémentaires (facultatif)</strong>
+          <textarea name="commentaire" rows="3" class="champ" placeholder="Précisez éventuellement les informations concernant votre impression..."></textarea>
+        </label>
+
+        <!-- Empecher d'envoyer un formulaire si on est pas connecté -->
+        {!connecte && <p class="text-rouge">Connectez-vous pour réserver un créneau.</p>}
+        <button type="submit" class="bouton-rouge disabled:opacity-50" disabled={!connecte}>
+          Confirmer ma réservation
+        </button>
+      </form>
+    </div>
+  </main>
+</Layout>
