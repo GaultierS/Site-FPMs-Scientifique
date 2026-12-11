@@ -21,7 +21,7 @@ CREATE TABLE scientifique.reservation (
     debut           TIMESTAMPTZ NOT NULL,
     fin             TIMESTAMPTZ NOT NULL,
     statut          TEXT NOT NULL DEFAULT 'en_attente'
-                    CHECK (statut IN ('en_attente', 'acceptee', 'refusee')),
+                    CHECK (statut IN ('en_attente', 'acceptee', 'refusee', 'indisponible')),
     groupe          TEXT,
     commentaire     TEXT,
     date_demande    TIMESTAMPTZ NOT NULL DEFAULT now(),

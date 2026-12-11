@@ -49,8 +49,8 @@ try {
     }
 
     // on enregistre la réservation (si la fin est avant le début, c'est la table qui refuse et qui envoie l'exception)
-    $sql = "INSERT INTO scientifique.reservation (id_sso, $colonne, debut, fin, groupe, commentaire, statut)
-            VALUES (:id_sso, 1, $debut_sql, $fin_sql, :groupe, :commentaire, 'acceptee')";
+    $sql = "INSERT INTO scientifique.reservation (id_sso, $colonne, debut, fin, groupe, commentaire)
+            VALUES (:id_sso, 1, $debut_sql, $fin_sql, :groupe, :commentaire)";
     $requete = $base->prepare($sql);
     $requete->execute(['id_sso' => $id_sso, 'debut' => $debut, 'fin' => $fin,
                        'groupe' => $groupe, 'commentaire' => $commentaire]);

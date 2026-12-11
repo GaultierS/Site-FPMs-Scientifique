@@ -24,7 +24,7 @@ const erreur = Astro.url.searchParams.get("erreur");
         <p>Les cases rouges sont déjà réservées.</p>
       </section>
 
-      {ok && <p class="encadre-clair">Ta réservation est enregistrée.</p>}
+      {ok && <p class="encadre-clair">Votre réservation est enregistrée, elle est en attente de validation par le comité.</p>}
       {erreur && <p class="encadre-clair text-rouge">Erreur lors de la réservation : créneau déjà pris, dans le passé ou fin avant le début.</p>}
 
       <!-- le calendrier du local (id 1), on peut y choisir un créneau -->

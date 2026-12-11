@@ -8,6 +8,7 @@ $sql = "SELECT id_local,
                id_imprimante,
                to_char(debut AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS debut, -- convertion des dates au format 2026-12-08T09:00:00Z
                to_char(fin AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS fin,     -- pour le calendrier
+               id_sso,
                groupe,
                statut
         FROM scientifique.reservation";

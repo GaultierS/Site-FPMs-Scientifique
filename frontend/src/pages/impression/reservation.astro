@@ -25,7 +25,7 @@ const erreur = Astro.url.searchParams.get("erreur");
         <p>Consultez les disponibilités de l'imprimante 3D et sélectionnez un créneau afin de réaliser vous-même votre impression au local du Cercle Scientifique.</p>
       </section>
 
-      {ok && <p class="encadre-clair">Votre réservation est enregistrée.</p>}
+      {ok && <p class="encadre-clair">Votre réservation est enregistrée, elle est en attente de validation par le comité.</p>}
       {erreur && <p class="encadre-clair text-rouge">Erreur lors de la réservation : créneau déjà pris, dans le passé ou fin avant le début.</p>}
 
       <!-- le calendrier de l'imprimante (id 1), on peut y choisir un créneau -->

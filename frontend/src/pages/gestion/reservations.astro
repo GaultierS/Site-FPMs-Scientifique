@@ -1,0 +1,120 @@
+---
+// gestion/reservations.astro :
+// les réservations du local et de l'imprimante, l'admin les accepte ou les refuse
+
+import Layout from "@layouts/Layout.astro";
+import Onglets from "@components/Onglets.astro";
+import Calendrier from "@components/Calendrier.astro";
+import ChoixCreneau from "@components/ChoixCreneau.astro";
+
+// pas admin -> retour à l'accueil
+if (!Astro.cookies.get("est_admin")) {
+  return Astro.redirect("/");
+}
+
+const ok = Astro.url.searchParams.get("ok");
+const erreur = Astro.url.searchParams.get("erreur");
+const type = Astro.url.searchParams.get("type") ?? "local";
+
+// un onglet par ressource
+const onglets = [
+  { href: "/gestion/reservations?type=local", texte: "Local" },
+  { href: "/gestion/reservations?type=imprimante", texte: "Imprimante" },
+];
+
+// les réservations (cookie transmis pour la vérification admin)
+const reponse = await fetch("http://localhost:8000/gestion/reservations_bd.php?type=" + type, {
+  headers: { cookie: Astro.request.headers.get("cookie") ?? "" },
+});
+const reservations = await reponse.json();
+
+// le calendrier appelle l'imprimante "impression"
+const typeCalendrier = type == "local" ? "local" : "impression";
+---
+
+<Layout title="Gestion des réservations">
+  <main class="page">
+    <div class="colonne">
+      <a href="/gestion" class="bouton-blanc petit inline-block text-sm">← Retour</a>
+      <h1>Gestion des réservations</h1>
+
+      <Onglets onglets={onglets} actif={"/gestion/reservations?type=" + type} />
+
+      {ok && <p class="encadre-clair">C'est enregistré.</p>}
+      {erreur && <p class="encadre-clair text-rouge">Erreur : créneau déjà pris (au moins une des semaines) ou fin avant le début.</p>}
+
+      <!-- bloquer un créneau : choisi dans le calendrier comme pour une réservation, répété n semaines -->
+      <Calendrier type={typeCalendrier} id={1} selection />
+
+      <form method="POST" action="/php/gestion/bloquer_creneau.php" class="encadre space-y-4">
+        <input type="hidden" name="type" value={type} />
+        <h2>Bloquer un créneau</h2>
+        <ChoixCreneau type={typeCalendrier} id={1} />
+        <label class="flex flex-col gap-2">
+          <strong>Motif (facultatif)</strong>
+          <input name="motif" class="champ" placeholder="ex : cours" />
+        </label>
+        <label class="flex flex-col gap-2">
+          <strong>Répéter pendant (semaines)</strong>
+          <input type="number" name="semaines" min="1" max="52" value="1" required class="champ w-24" />
+        </label>
+        <button class="bouton-rouge">Bloquer</button>
+      </form>
+
+      <section class="encadre">
+        {reservations.length == 0 ? (
+          <p>Aucune réservation.</p>
+        ) : (
+          <table class="tableau">
+            <tr>
+              <th>Quand</th>
+              <th>Qui</th>
+              <th>Groupe</th>
+              <th>Commentaire</th>
+              <th>Statut</th>
+              <th></th>
+            </tr>
+            {reservations.map((reservation: any) => (
+              <tr>
+                <td>{reservation.debut} → {reservation.fin}</td>
+                <td>
+                  {reservation.id_sso}
+                  <!-- première réservation : le comité doit être présent -->
+                  {reservation.premiere && reservation.statut != "indisponible" && <span class="ml-1 rounded bg-rouge-clair px-2 text-xs text-rouge">1re fois</span>}
+                </td>
+                <td>{reservation.groupe}</td>
+                <td>{reservation.commentaire}</td>
+                <td>{reservation.statut}</td>
+                <td class="flex flex-wrap gap-2">
+                  {reservation.statut == "en_attente" && (
+                    <form method="POST" action="/php/gestion/changer_statut_reservation.php">
+                      <input type="hidden" name="id_reservation" value={reservation.id_reservation} />
+                      <input type="hidden" name="type" value={type} />
+                      <input type="hidden" name="statut" value="acceptee" />
+                      <button class="bouton-rouge petit">Accepter</button>
+                    </form>
+                  )}
+                  {reservation.statut == "indisponible" && (
+                    <form method="POST" action="/php/gestion/retirer_blocage.php">
+                      <input type="hidden" name="id_reservation" value={reservation.id_reservation} />
+                      <input type="hidden" name="type" value={type} />
+                      <button class="bouton-blanc petit">Retirer</button>
+                    </form>
+                  )}
+                  {reservation.statut != "refusee" && reservation.statut != "indisponible" && (
+                    <form method="POST" action="/php/gestion/changer_statut_reservation.php">
+                      <input type="hidden" name="id_reservation" value={reservation.id_reservation} />
+                      <input type="hidden" name="type" value={type} />
+                      <input type="hidden" name="statut" value="refusee" />
+                      <button class="bouton-blanc petit">Refuser</button>
+                    </form>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </table>
+        )}
+      </section>
+    </div>
+  </main>
+</Layout>
