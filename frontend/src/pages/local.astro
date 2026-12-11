@@ -31,7 +31,9 @@ const erreur = Astro.url.searchParams.get("erreur");
       <Calendrier type="local" id={1} selection />
 
       <!-- le formulaire est envoyé au PHP qui vérifie et enregistre la réservation -->
-      <form method="POST" action="/php/local/confirmer_reservation.php" class="encadre space-y-4">
+      <form method="POST" action="/php/reservation/confirmer_reservation.php" class="encadre space-y-4">
+        <!-- dit au PHP si on réserve le local ou l'imprimante -->
+        <input type="hidden" name="type" value="local" />
         <h2>Ma réservation</h2>
 
         <!-- début et fin (remplis aussi par un clic dans le calendrier) -->
