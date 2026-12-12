@@ -2,15 +2,14 @@
 // emprunt.astro :
 // page d'emprunt d'outils
 
-import Layout from "@layouts/Layout.astro";
+import Page from "@components/Page.astro";
+import Messages from "@components/Messages.astro";
 
 // Regarder si l'utilisateur est connecté avec le cookie
 const connecte = Astro.cookies.get("id_sso");
 
-// On cherche les infos dans l'url : une recherche, si un panier à été validé (ok) ou si il y a eu une erreur (erreur)
+// la recherche tapée dans l'adresse (/emprunt?recherche=...)
 const recherche = Astro.url.searchParams.get("recherche") ?? "";
-const ok = Astro.url.searchParams.get("ok");
-const erreur = Astro.url.searchParams.get("erreur");
 
 // on recup les outils present dans la BD
 const reponseOutils = await fetch("http://localhost:8000/emprunt/outils_bd.php?recherche=" + encodeURIComponent(recherche));
@@ -23,91 +22,84 @@ const reponseDemandes = await fetch("http://localhost:8000/emprunt/mes_demandes_
 const demandes = await reponseDemandes.json();
 ---
 
-<Layout title="Emprunt d'outils">
-  <main class="page">
-    <div class="colonne">
-      <h1>Emprunt d'outils</h1>
+<Page titre="Emprunt d'outils">
+  <section class="encadre">
+    <p>Ajoute les outils que tu veux emprunter à ta demande, puis valide-la.</p>
+    <p>Un responsable du local la prépare et tu recevras un email lorsqu'elle est prête à être récupérée.</p>
+    <p>Tu peux également suivre les états de tes demandes dans « Mes demandes ».</p>
+  </section>
 
-      <section class="encadre">
-        <p>Ajoute les outils que tu veux emprunter à ta demande, puis valide-la.</p>
-        <p>Un responsable du local la prépare et tu recevras un email lorsqu'elle est prête à être récupérée.</p>
-        <p>Tu peux également suivre les états de tes demandes dans « Mes demandes ».</p>
-      </section>
+  <Messages ok="Ta demande a bien été envoyée." erreur="Erreur lors de l'envoi de la demande : aucun outil sélectionné ou stock insuffisant." />
 
-      {ok && <p class="encadre-clair">Ta demande a bien été envoyée.</p>}
-      {erreur && <p class="encadre-clair text-rouge">Erreur lors de l'envoi de la demande : aucun outil sélectionné ou stock insuffisant.</p>}
+  <!-- recherche -->
+  <form method="GET" class="flex gap-2">
+    <input name="recherche" value={recherche} placeholder="Rechercher un outil..." class="champ w-full" />
+    <button type="submit" class="bouton-rouge">Rechercher</button>
+    <a href="/emprunt" class="bouton-blanc">Effacer</a>
+  </form>
 
-      <!-- recherche -->
-      <form method="GET" class="flex gap-2">
-        <input name="recherche" value={recherche} placeholder="Rechercher un outil..." class="champ w-full" />
-        <button type="submit" class="bouton-rouge">Rechercher</button>
-        <a href="/emprunt" class="bouton-blanc">Effacer</a>
-      </form>
+  <!-- les outils à gauche et le aside pour la demande à droite -->
+  <form id="formulaire-demande" method="POST" action="/php/emprunt/confirmer_demande.php" class="grid gap-6 lg:grid-cols-[1fr_18rem]">
+    <ul class="grille">
+      {outils.map((outil: any) => (
+        <li class="carte-image">
+          {outil.a_photo ? (
+            <img src={"/php/emprunt/photo.php?id_outil=" + outil.id_outil} alt={outil.nom} class="photo" />
+          ) : (
+            <div class="photo">Pas de photo</div>
+          )}
+          <div class="p-3">
+            <h3>{outil.nom}</h3>
+            <p>Disponibles : {outil.quantite_disponible}</p>
+            <label class="mt-2 block">
+              Quantité : 
+              <input
+                type="number"
+                name={"quantite[" + outil.id_outil + "]"}
+                min="0"
+                max={outil.quantite_disponible}
+                value="0"
+                data-nom={outil.nom}
+                class="champ petit ml-2 w-24"
+              />
+            </label>
+          </div>
+        </li>
+      ))}
+    </ul>
 
-      <!-- les outils à gauche et le aside pour la demande à droite -->
-      <form id="formulaire-demande" method="POST" action="/php/emprunt/confirmer_demande.php" class="grid gap-6 lg:grid-cols-[1fr_18rem]">
-        <ul class="grille">
-          {outils.map((outil: any) => (
-            <li class="carte-image">
-              {outil.a_photo ? (
-                <img src={"/php/emprunt/photo.php?id_outil=" + outil.id_outil} alt={outil.nom} class="photo" />
-              ) : (
-                <div class="photo">Pas de photo</div>
-              )}
-              <div class="p-3">
-                <h3>{outil.nom}</h3>
-                <p>Disponibles : {outil.quantite_disponible}</p>
-                <label class="mt-2 block">
-                  Quantité : 
-                  <input
-                    type="number"
-                    name={"quantite[" + outil.id_outil + "]"}
-                    min="0"
-                    max={outil.quantite_disponible}
-                    value="0"
-                    data-nom={outil.nom}
-                    class="champ petit ml-2 w-24"
-                  />
-                </label>
-              </div>
-            </li>
-          ))}
-        </ul>
+    <aside class="encadre colle-a-droite">
+      <h2>Ma demande</h2>
+      <!-- rempli par le JavaScript en bas de la page -->
+      <ul id="liste-demande">
+        <li>Aucun outil sélectionné.</li>
+      </ul>
+      {!connecte && <p class="text-rouge">Connecte-toi pour envoyer une demande.</p>} <!-- Empecher d'envoyer un formulaire si on est pas connecté -->
+      <button type="submit" class="bouton-rouge w-full disabled:opacity-50" disabled={!connecte}>Confirmer ma demande</button>
+    </aside>
+  </form>
 
-        <aside class="encadre colle-a-droite">
-          <h2>Ma demande</h2>
-          <!-- rempli par le JavaScript en bas de la page -->
-          <ul id="liste-demande">
-            <li>Aucun outil sélectionné.</li>
-          </ul>
-          {!connecte && <p class="text-rouge">Connecte-toi pour envoyer une demande.</p>} <!-- Empecher d'envoyer un formulaire si on est pas connecté -->
-          <button type="submit" class="bouton-rouge w-full disabled:opacity-50" disabled={!connecte}>Confirmer ma demande</button>
-        </aside>
-      </form>
-
-      <section class="encadre text-left">
-        <h2>Mes demandes</h2>
-        {demandes.length == 0 ? (
-          <p>Aucune demande en cours.</p>
-        ) : (
-          <table class="tableau">
-            <tr>
-              <th>Date</th>
-              <th>Outils</th>
-              <th>Statut</th>
-            </tr>
-            {demandes.map((demande: any) => (
-              <tr>
-                <td>{demande.date}</td>
-                <td>{demande.outils}</td>
-                <td>{demande.statut}</td>
-              </tr>
-            ))}
-          </table>
-        )}
-      </section>
-    </div>
-  </main>
+  <section class="encadre text-left">
+    <h2>Mes demandes</h2>
+    {demandes.length == 0 ? (
+      <p>Aucune demande en cours.</p>
+    ) : (
+      <table class="tableau">
+        <tr>
+          <th>Date</th>
+          <th>Outils</th>
+          <th>Statut</th>
+        </tr>
+        {demandes.map((demande: any) => (
+          <tr>
+            <td>{demande.date}</td>
+            <td>{demande.outils}</td>
+            <td>{demande.statut}</td>
+          </tr>
+        ))}
+      </table>
+    )}
+  </section>
 
   <script is:inline>
     // à chaque changement d'une quantité, on réécrit "Ma demande"
@@ -124,4 +116,4 @@ const demandes = await reponseDemandes.json();
       document.getElementById("liste-demande").innerHTML = html;
     });
   </script>
-</Layout>
+</Page>

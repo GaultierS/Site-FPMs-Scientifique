@@ -1,0 +1,19 @@
+---
+// Messages.astro :
+// affiche le message de réussite ou d'erreur quand le PHP nous renvoie sur la page avec ?ok=1 ou ?erreur=1 dans l'adresse
+
+interface Props {
+  ok?: string; // texte si ?ok est dans l'adresse
+  erreur?: string; // texte si ?erreur est dans l'adresse
+}
+
+// Messages par default
+const { ok = "C'est enregistré.", erreur = "Une erreur est survenue." } = Astro.props;
+
+// on lit nous-mêmes l'adresse donc les pages n'ont plus besoin de le faire
+const okDansUrl = Astro.url.searchParams.get("ok");
+const erreurDansUrl = Astro.url.searchParams.get("erreur");
+---
+
+{okDansUrl && <p class="encadre-clair">{ok}</p>}
+{erreurDansUrl && <p class="encadre-clair text-rouge">{erreur}</p>}

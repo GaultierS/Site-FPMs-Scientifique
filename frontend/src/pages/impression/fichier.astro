@@ -2,14 +2,11 @@
 // impression/fichier.astro :
 // page pour envoyer un fichier 3D au comité (même fonctionnement que emprunt.astro)
 
-import Layout from "@layouts/Layout.astro";
+import Page from "@components/Page.astro";
+import Messages from "@components/Messages.astro";
 
 // Regarder si l'utilisateur est connecté avec le cookie
 const connecte = Astro.cookies.get("id_sso");
-
-// On cherche les infos dans l'url : si l'impression a été envoyée (ok) ou si il y a eu une erreur (erreur)
-const ok = Astro.url.searchParams.get("ok");
-const erreur = Astro.url.searchParams.get("erreur");
 
 // on récupère les anciennes demandes d'impression de l'utilisateur
 const reponseImpressions = await fetch("http://localhost:8000/impression/mes_impressions_bd.php", {
@@ -22,81 +19,73 @@ const reponseCouleurs = await fetch("http://localhost:8000/impression/couleurs_b
 const couleurs = await reponseCouleurs.json();
 ---
 
-<Layout title="Déposer un fichier 3D">
-  <main class="page">
-    <div class="colonne">
-      <a href="/impression" class="bouton-blanc petit inline-block text-sm">← Retour</a>
-      <h1>Déposer un fichier 3D</h1>
+<Page titre="Déposer un fichier 3D" retour="/impression">
+  <section class="encadre">
+    <h2>Demander une impression 3D</h2>
+    <p>Vous souhaitez réaliser une impression 3D sans utiliser vous-même l'imprimante ?</p>
+    <p>Transmettez votre fichier au comité du <strong>Cercle Scientifique</strong>, qui se chargera de réaliser votre impression. Vous pouvez suivre l'état de vos demandes dans « Mes demandes d'impression 3D».</p>
+  </section>
 
-      <section class="encadre">
-        <h2>Demander une impression 3D</h2>
-        <p>Vous souhaitez réaliser une impression 3D sans utiliser vous-même l'imprimante ?</p>
-        <p>Transmettez votre fichier au comité du <strong>Cercle Scientifique</strong>, qui se chargera de réaliser votre impression. Vous pouvez suivre l'état de vos demandes dans « Mes demandes d'impression 3D».</p>
-      </section>
+  <section class="encadre-clair">
+    <h2>Comment ça fonctionne ?</h2>
+    <ol class="list-decimal space-y-2 pl-6">
+      <li>Sélectionnez le fichier que vous souhaitez imprimer.</li>
+      <li>Précisez les informations concernant votre impression.</li>
+      <li>Transmettez votre demande au comité.</li>
+      <li>Récupérez votre impression une fois celle-ci réalisée.</li>
+    </ol>
+  </section>
 
-      <section class="encadre-clair">
-        <h2>Comment ça fonctionne ?</h2>
-        <ol class="list-decimal space-y-2 pl-6">
-          <li>Sélectionnez le fichier que vous souhaitez imprimer.</li>
-          <li>Précisez les informations concernant votre impression.</li>
-          <li>Transmettez votre demande au comité.</li>
-          <li>Récupérez votre impression une fois celle-ci réalisée.</li>
-        </ol>
-      </section>
+  <Messages ok="Votre demande d'impression a bien été envoyée." erreur="Erreur lors de l'envoi : le fichier doit être un STL ou un 3MF." />
 
-      {ok && <p class="encadre-clair">Votre demande d'impression a bien été envoyée.</p>}
-      {erreur && <p class="encadre-clair text-rouge">Erreur lors de l'envoi : le fichier doit être un STL ou un 3MF.</p>}
+  <!-- enctype="multipart/form-data" : obligatoire pour envoyer un fichier au PHP -->
+  <form method="POST" action="/php/impression/confirmer_fichier.php" enctype="multipart/form-data" class="encadre space-y-4">
+    <h2>Votre impression 3D</h2>
+    <p>Vérifiez les informations renseignées avant de transmettre votre demande au comité.</p>
 
-      <!-- enctype="multipart/form-data" : obligatoire pour envoyer un fichier au PHP -->
-      <form method="POST" action="/php/impression/confirmer_fichier.php" enctype="multipart/form-data" class="encadre space-y-4">
-        <h2>Votre impression 3D</h2>
-        <p>Vérifiez les informations renseignées avant de transmettre votre demande au comité.</p>
+    <label class="etiquette">
+      <strong>Fichier 3D (STL ou 3MF)</strong>
+      <input type="file" name="fichier" accept=".stl,.3mf" required class="champ" />
+    </label>
 
-        <label class="flex flex-col gap-2">
-          <strong>Fichier 3D (STL ou 3MF)</strong>
-          <input type="file" name="fichier" accept=".stl,.3mf" required class="champ" />
-        </label>
+    <label class="etiquette">
+      <strong>Couleur souhaitée</strong>
+      <select name="couleur" required class="champ">
+        {couleurs.map((couleur: any) => <option value={couleur.nom}>{couleur.nom}</option>)}
+      </select>
+    </label>
 
-        <label class="flex flex-col gap-2">
-          <strong>Couleur souhaitée</strong>
-          <select name="couleur" required class="champ">
-            {couleurs.map((couleur: any) => <option value={couleur.nom}>{couleur.nom}</option>)}
-          </select>
-        </label>
+    <label class="etiquette">
+      <strong>Informations complémentaires (facultatif)</strong>
+      <textarea name="commentaire" rows="3" class="champ" placeholder="Donnez des précisions sur votre impression concernant le nombre de pièces, le matériau, les dimensions ou toute autre information utile..."></textarea>
+    </label>
 
-        <label class="flex flex-col gap-2">
-          <strong>Informations complémentaires (facultatif)</strong>
-          <textarea name="commentaire" rows="3" class="champ" placeholder="Donnez des précisions sur votre impression concernant le nombre de pièces, le matériau, les dimensions ou toute autre information utile..."></textarea>
-        </label>
+    <!-- Empecher d'envoyer un formulaire si on est pas connecté -->
+    {!connecte && <p class="text-rouge">Connectez-vous pour envoyer une impression.</p>}
+    <button type="submit" class="bouton-rouge disabled:opacity-50" disabled={!connecte}>
+      Envoyer mon impression
+    </button>
+  </form>
 
-        <!-- Empecher d'envoyer un formulaire si on est pas connecté -->
-        {!connecte && <p class="text-rouge">Connectez-vous pour envoyer une impression.</p>}
-        <button type="submit" class="bouton-rouge disabled:opacity-50" disabled={!connecte}>
-          Envoyer mon impression
-        </button>
-      </form>
-
-      <section class="encadre text-left">
-        <h2>Mes demandes d'impression 3D</h2>
-        {impressions.length == 0 ? (
-          <p>Aucune demande en cours.</p>
-        ) : (
-          <table class="tableau">
-            <tr>
-              <th>Date</th>
-              <th>Fichier</th>
-              <th>Statut</th>
-            </tr>
-            {impressions.map((impression: any) => (
-              <tr>
-                <td>{impression.date}</td>
-                <td>{impression.nom_fichier}</td>
-                <td>{impression.statut}</td>
-              </tr>
-            ))}
-          </table>
-        )}
-      </section>
-    </div>
-  </main>
-</Layout>
+  <section class="encadre text-left">
+    <h2>Mes demandes d'impression 3D</h2>
+    {impressions.length == 0 ? (
+      <p>Aucune demande en cours.</p>
+    ) : (
+      <table class="tableau">
+        <tr>
+          <th>Date</th>
+          <th>Fichier</th>
+          <th>Statut</th>
+        </tr>
+        {impressions.map((impression: any) => (
+          <tr>
+            <td>{impression.date}</td>
+            <td>{impression.nom_fichier}</td>
+            <td>{impression.statut}</td>
+          </tr>
+        ))}
+      </table>
+    )}
+  </section>
+</Page>

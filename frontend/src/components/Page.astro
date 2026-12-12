@@ -1,0 +1,25 @@
+---
+// Page.astro :
+// le cadre commun à toutes les pages : Layout + <main class="page"> + colonne + titre
+// utilisation : <Page titre="Gestion des emprunts" retour="/gestion"> ... contenu ... </Page>
+
+import Layout from "@layouts/Layout.astro";
+
+interface Props {
+  titre: string; // le <h1> de la page, aussi utilisé comme titre de l'onglet du navigateur
+  retour?: string; // si on met une adresse du bouton, il y aura un bouton "Retour"
+  etroite?: boolean; // pour les pages moins large comme connexion
+}
+
+const { titre, retour, etroite } = Astro.props;
+---
+
+<Layout title={titre}>
+  <main class="page">
+    <div class={etroite ? "colonne-etroite" : "colonne"}>
+      {retour && <a href={retour} class="bouton-blanc petit inline-block text-sm">← Retour</a>}
+      <h1>{titre}</h1>
+      <slot />
+    </div>
+  </main>
+</Layout>

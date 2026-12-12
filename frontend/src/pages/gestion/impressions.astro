@@ -2,15 +2,14 @@
 // gestion/impressions.astro :
 // les demandes d'impression 3D (filtrées par statut), même principe que gestion/emprunts.astro
 
-import Layout from "@layouts/Layout.astro";
+import Page from "@components/Page.astro";
+import Messages from "@components/Messages.astro";
 import Onglets from "@components/Onglets.astro";
 
 if (!Astro.cookies.get("est_admin")) {
   return Astro.redirect("/");
 }
 
-const ok = Astro.url.searchParams.get("ok");
-const erreur = Astro.url.searchParams.get("erreur");
 const statut = Astro.url.searchParams.get("statut") ?? "";
 
 const onglets = [
@@ -31,91 +30,83 @@ const reponseCouleurs = await fetch("http://localhost:8000/impression/couleurs_b
 const couleurs = await reponseCouleurs.json();
 ---
 
-<Layout title="Gestion des impressions">
-  <main class="page">
-    <div class="colonne">
-      <a href="/gestion" class="bouton-blanc petit inline-block text-sm">← Retour</a>
-      <h1>Gestion des impressions 3D</h1>
+<Page titre="Gestion des impressions 3D" retour="/gestion">
+  <Messages ok="Le statut a bien été changé." erreur="Erreur lors du changement de statut." />
 
-      {ok && <p class="encadre-clair">Le statut a bien été changé.</p>}
-      {erreur && <p class="encadre-clair text-rouge">Erreur lors du changement de statut.</p>}
-
-      <!-- couleurs proposées dans la page de dépôt -->
-      <section class="encadre">
-        <h2>Couleurs disponibles</h2>
-        <div class="flex flex-wrap items-center gap-2">
-          {couleurs.map((couleur: any) => (
-            <form method="POST" action="/php/gestion/impressions/supprimer_couleur.php">
-              <input type="hidden" name="nom" value={couleur.nom} />
-              <button class="bouton-blanc petit">{couleur.nom} ✕</button>
-            </form>
-          ))}
-          <form method="POST" action="/php/gestion/impressions/ajouter_couleur.php" class="flex gap-2">
-            <input name="nom" required placeholder="Nouvelle couleur" class="champ petit w-36" />
-            <button class="bouton-blanc petit">+</button>
-          </form>
-        </div>
-      </section>
-
-      <Onglets onglets={onglets} actif={"/gestion/impressions?statut=" + statut} />
-      
-      <section class="encadre">
-        {impressions.length == 0 ? (
-          <p>Aucune demande.</p>
-        ) : (
-          <table class="tableau">
-            <tr>
-              <th>Date</th>
-              <th>Qui</th>
-              <th>Fichier</th>
-              <th>Couleur</th>
-              <th>Commentaire</th>
-              <th>Statut</th>
-              <th></th>
-            </tr>
-            {impressions.map((impression: any) => (
-              <tr>
-                <td>{impression.date}</td>
-                <td>{impression.id_sso}</td>
-                <!-- le lien télécharge le fichier stocké dans la bd -->
-                <td><a href={"/php/gestion/impressions/fichier_impression.php?id_impression=" + impression.id_impression} class="lien">{impression.nom_fichier}</a></td>
-                <td>{impression.couleur}</td>
-                <td>{impression.commentaire}</td>
-                <td>
-                  {impression.statut}
-                  {impression.statut == "terminee" && <div class="text-xs">{impression.poids_g} g, {impression.duree_min} min</div>}
-                </td>
-                <td class="flex flex-wrap gap-2">
-                  {impression.statut == "en_attente" && (
-                    <form method="POST" action="/php/gestion/impressions/changer_statut_impression.php">
-                      <input type="hidden" name="id_impression" value={impression.id_impression} />
-                      <input type="hidden" name="statut" value="en_cours" />
-                      <button class="bouton-rouge petit">Lancer</button>
-                    </form>
-                  )}
-                  <!-- terminée : on note le poids et la durée (pour les statistiques) -->
-                  {impression.statut == "en_cours" && (
-                    <form method="POST" action="/php/gestion/impressions/changer_statut_impression.php" class="flex flex-wrap items-center gap-2">
-                      <input type="hidden" name="id_impression" value={impression.id_impression} />
-                      <input type="hidden" name="statut" value="terminee" />
-                      <input type="number" name="poids_g" min="0" step="0.1" placeholder="g" required class="champ petit w-20" />
-                      <input type="number" name="duree_min" min="0" placeholder="min" required class="champ petit w-20" />
-                      <button class="bouton-rouge petit">Terminée</button>
-                    </form>
-                  )}
-                  {(impression.statut == "en_attente" || impression.statut == "en_cours") && (
-                    <form method="POST" action="/php/gestion/impressions/changer_statut_impression.php">
-                      <input type="hidden" name="id_impression" value={impression.id_impression} />
-                      <input type="hidden" name="statut" value="refusee" />
-                      <button class="bouton-blanc petit">Refuser</button>
-                    </form>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </table>
-        )}
-      </section>
+  <!-- couleurs proposées dans la page de dépôt -->
+  <section class="encadre">
+    <h2>Couleurs disponibles</h2>
+    <div class="flex flex-wrap items-center gap-2">
+      {couleurs.map((couleur: any) => (
+        <form method="POST" action="/php/gestion/impressions/supprimer_couleur.php">
+          <input type="hidden" name="nom" value={couleur.nom} />
+          <button class="bouton-blanc petit">{couleur.nom} ✕</button>
+        </form>
+      ))}
+      <form method="POST" action="/php/gestion/impressions/ajouter_couleur.php" class="flex gap-2">
+        <input name="nom" required placeholder="Nouvelle couleur" class="champ petit w-36" />
+        <button class="bouton-blanc petit">+</button>
+      </form>
     </div>
-  </main>
-</Layout>
+  </section>
+
+  <Onglets onglets={onglets} actif={"/gestion/impressions?statut=" + statut} />
+  
+  <section class="encadre">
+    {impressions.length == 0 ? (
+      <p>Aucune demande.</p>
+    ) : (
+      <table class="tableau">
+        <tr>
+          <th>Date</th>
+          <th>Qui</th>
+          <th>Fichier</th>
+          <th>Couleur</th>
+          <th>Commentaire</th>
+          <th>Statut</th>
+          <th></th>
+        </tr>
+        {impressions.map((impression: any) => (
+          <tr>
+            <td>{impression.date}</td>
+            <td>{impression.id_sso}</td>
+            <!-- le lien télécharge le fichier stocké dans la bd -->
+            <td><a href={"/php/gestion/impressions/fichier_impression.php?id_impression=" + impression.id_impression} class="lien">{impression.nom_fichier}</a></td>
+            <td>{impression.couleur}</td>
+            <td>{impression.commentaire}</td>
+            <td>
+              {impression.statut}
+              {impression.statut == "terminee" && <div class="text-xs">{impression.poids_g} g, {impression.duree_min} min</div>}
+            </td>
+            <td class="flex flex-wrap gap-2">
+              {impression.statut == "en_attente" && (
+                <form method="POST" action="/php/gestion/impressions/changer_statut_impression.php">
+                  <input type="hidden" name="id_impression" value={impression.id_impression} />
+                  <input type="hidden" name="statut" value="en_cours" />
+                  <button class="bouton-rouge petit">Lancer</button>
+                </form>
+              )}
+              <!-- terminée : on note le poids et la durée (pour les statistiques) -->
+              {impression.statut == "en_cours" && (
+                <form method="POST" action="/php/gestion/impressions/changer_statut_impression.php" class="flex flex-wrap items-center gap-2">
+                  <input type="hidden" name="id_impression" value={impression.id_impression} />
+                  <input type="hidden" name="statut" value="terminee" />
+                  <input type="number" name="poids_g" min="0" step="0.1" placeholder="g" required class="champ petit w-20" />
+                  <input type="number" name="duree_min" min="0" placeholder="min" required class="champ petit w-20" />
+                  <button class="bouton-rouge petit">Terminée</button>
+                </form>
+              )}
+              {(impression.statut == "en_attente" || impression.statut == "en_cours") && (
+                <form method="POST" action="/php/gestion/impressions/changer_statut_impression.php">
+                  <input type="hidden" name="id_impression" value={impression.id_impression} />
+                  <input type="hidden" name="statut" value="refusee" />
+                  <button class="bouton-blanc petit">Refuser</button>
+                </form>
+              )}
+            </td>
+          </tr>
+        ))}
+      </table>
+    )}
+  </section>
+</Page>

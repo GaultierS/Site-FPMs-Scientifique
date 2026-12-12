@@ -2,67 +2,57 @@
 // local.astro :
 // page de réservation du local
 
-import Layout from "@layouts/Layout.astro";
+import Page from "@components/Page.astro";
+import Messages from "@components/Messages.astro";
 import Calendrier from "@components/Calendrier.astro";
 
 // Regarder si l'utilisateur est connecté avec le cookie
 const connecte = Astro.cookies.get("id_sso");
-
-// On cherche les infos dans l'url : si une réservation a été enregistrée (ok) ou si il y a eu une erreur (erreur)
-const ok = Astro.url.searchParams.get("ok");
-const erreur = Astro.url.searchParams.get("erreur");
 ---
 
-<Layout title="Réservation du local">
-  <main class="page">
-    <div class="colonne">
-      <h1>Réservation du local</h1>
+<Page titre="Réservation du local">
+  <section class="encadre">
+    <p>Choisis un créneau libre en cliquant ou en glissant dans le calendrier (même sur plusieurs jours), ou remplis le début et la fin en dessous.</p>
+    <p>Les cases rouges sont déjà réservées.</p>
+  </section>
 
-      <section class="encadre">
-        <p>Choisis un créneau libre en cliquant ou en glissant dans le calendrier (même sur plusieurs jours), ou remplis le début et la fin en dessous.</p>
-        <p>Les cases rouges sont déjà réservées.</p>
-      </section>
+  <Messages ok="Votre réservation est enregistrée, elle est en attente de validation par le comité." erreur="Erreur lors de la réservation : créneau déjà pris, dans le passé ou fin avant le début." />
 
-      {ok && <p class="encadre-clair">Votre réservation est enregistrée, elle est en attente de validation par le comité.</p>}
-      {erreur && <p class="encadre-clair text-rouge">Erreur lors de la réservation : créneau déjà pris, dans le passé ou fin avant le début.</p>}
+  <!-- le calendrier du local (id 1), on peut y choisir un créneau -->
+  <Calendrier type="local" selection />
 
-      <!-- le calendrier du local (id 1), on peut y choisir un créneau -->
-      <Calendrier type="local" selection />
+  <!-- le formulaire est envoyé au PHP qui vérifie et enregistre la réservation -->
+  <form method="POST" action="/php/reservation/confirmer_reservation.php" class="encadre space-y-4">
+    <!-- dit au PHP si on réserve le local ou l'imprimante -->
+    <input type="hidden" name="type" value="local" />
+    <h2>Ma réservation</h2>
 
-      <!-- le formulaire est envoyé au PHP qui vérifie et enregistre la réservation -->
-      <form method="POST" action="/php/reservation/confirmer_reservation.php" class="encadre space-y-4">
-        <!-- dit au PHP si on réserve le local ou l'imprimante -->
-        <input type="hidden" name="type" value="local" />
-        <h2>Ma réservation</h2>
-
-        <!-- début et fin : remplis à la main ou par un clic dans le calendrier (step 900 = par quart d'heure) -->
-        <div class="grid gap-4 sm:grid-cols-2">
-          <label class="flex flex-col gap-2">
-            <strong>Début</strong>
-            <input type="datetime-local" name="debut" step="900" required class="champ" />
-          </label>
-          <label class="flex flex-col gap-2">
-            <strong>Fin</strong>
-            <input type="datetime-local" name="fin" step="900" required class="champ" />
-          </label>
-        </div>
-
-        <label class="flex flex-col gap-2">
-          <strong>Groupe (facultatif)</strong>
-          <input name="groupe" class="champ" />
-        </label>
-
-        <label class="flex flex-col gap-2">
-          <strong>Informations complémentaires (facultatif)</strong>
-          <textarea name="commentaire" rows="3" class="champ" placeholder="Ce que tu comptes faire au local..."></textarea>
-        </label>
-
-        <!-- Empecher d'envoyer un formulaire si on est pas connecté -->
-        {!connecte && <p class="text-rouge">Connecte-toi pour réserver un créneau.</p>}
-        <button type="submit" class="bouton-rouge disabled:opacity-50" disabled={!connecte}>
-          Confirmer ma réservation
-        </button>
-      </form>
+    <!-- début et fin : remplis à la main ou par un clic dans le calendrier (step 900 = par quart d'heure) -->
+    <div class="grid gap-4 sm:grid-cols-2">
+      <label class="etiquette">
+        <strong>Début</strong>
+        <input type="datetime-local" name="debut" step="900" required class="champ" />
+      </label>
+      <label class="etiquette">
+        <strong>Fin</strong>
+        <input type="datetime-local" name="fin" step="900" required class="champ" />
+      </label>
     </div>
-  </main>
-</Layout>
+
+    <label class="etiquette">
+      <strong>Groupe (facultatif)</strong>
+      <input name="groupe" class="champ" />
+    </label>
+
+    <label class="etiquette">
+      <strong>Informations complémentaires (facultatif)</strong>
+      <textarea name="commentaire" rows="3" class="champ" placeholder="Ce que tu comptes faire au local..."></textarea>
+    </label>
+
+    <!-- Empecher d'envoyer un formulaire si on est pas connecté -->
+    {!connecte && <p class="text-rouge">Connecte-toi pour réserver un créneau.</p>}
+    <button type="submit" class="bouton-rouge disabled:opacity-50" disabled={!connecte}>
+      Confirmer ma réservation
+    </button>
+  </form>
+</Page>

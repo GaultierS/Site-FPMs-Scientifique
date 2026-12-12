@@ -2,7 +2,8 @@
 // gestion/outils/ajouter.astro :
 // formulaire pour ajouter un nouvel outil
 
-import Layout from "@layouts/Layout.astro";
+import Page from "@components/Page.astro";
+import Messages from "@components/Messages.astro";
 import Onglets from "@components/Onglets.astro";
 
 // les onglets des pages outils
@@ -17,44 +18,36 @@ if (!Astro.cookies.get("est_admin")) {
   return Astro.redirect("/");
 }
 
-const erreur = Astro.url.searchParams.get("erreur");
 ---
 
-<Layout title="Ajouter un outil">
-  <main class="page">
-    <div class="colonne">
-      <a href="/gestion" class="bouton-blanc petit inline-block text-sm">← Retour</a>
-      <h1>Gestion des outils</h1>
+<Page titre="Gestion des outils" retour="/gestion">
+  <Onglets onglets={onglets} actif="/gestion/outils/ajouter" />
 
-      <Onglets onglets={onglets} actif="/gestion/outils/ajouter" />
+  <Messages erreur="Erreur : nom déjà utilisé, quantité impossible ou photo trop lourde (2 Mo max)." />
 
-      {erreur && <p class="encadre-clair text-rouge">Erreur : nom déjà utilisé, quantité impossible ou photo trop lourde (2 Mo max).</p>}
-
-      <!-- même mise en page que modifier.astro : photo à gauche, infos à droite -->
-      <!-- multipart pour pouvoir envoyer la photo -->
-      <form method="POST" action="/php/gestion/outils/ajouter_outil.php" enctype="multipart/form-data" class="grid gap-6 md:grid-cols-2">
-        <div class="encadre space-y-4">
-          <h2>Photo</h2>
-          <div class="photo rounded-lg">Pas de photo</div>
-          <label class="flex flex-col gap-2">
-            <strong>Ajouter une photo (facultatif)</strong>
-            <input type="file" name="photo" accept="image/*" class="text-sm file:mr-3 file:rounded-lg file:border-2 file:border-rouge file:bg-white file:px-3 file:py-1 file:text-rouge" />
-          </label>
-        </div>
-
-        <div class="encadre space-y-4">
-          <h2>Nouvel outil</h2>
-          <label class="flex flex-col gap-2">
-            <strong>Nom de l'outil</strong>
-            <input name="nom" class="champ" placeholder="Ex : Marteau" required />
-          </label>
-          <label class="flex flex-col gap-2">
-            <strong>Nombre d'exemplaires</strong>
-            <input type="number" name="quantite" min="0" value="1" class="champ" required />
-          </label>
-          <button class="bouton-rouge w-full">Ajouter l'outil</button>
-        </div>
-      </form>
+  <!-- même mise en page que modifier.astro : photo à gauche, infos à droite -->
+  <!-- multipart pour pouvoir envoyer la photo -->
+  <form method="POST" action="/php/gestion/outils/ajouter_outil.php" enctype="multipart/form-data" class="grid gap-6 md:grid-cols-2">
+    <div class="encadre space-y-4">
+      <h2>Photo</h2>
+      <div class="photo rounded-lg">Pas de photo</div>
+      <label class="etiquette">
+        <strong>Ajouter une photo (facultatif)</strong>
+        <input type="file" name="photo" accept="image/*" class="champ-fichier" />
+      </label>
     </div>
-  </main>
-</Layout>
+
+    <div class="encadre space-y-4">
+      <h2>Nouvel outil</h2>
+      <label class="etiquette">
+        <strong>Nom de l'outil</strong>
+        <input name="nom" class="champ" placeholder="Ex : Marteau" required />
+      </label>
+      <label class="etiquette">
+        <strong>Nombre d'exemplaires</strong>
+        <input type="number" name="quantite" min="0" value="1" class="champ" required />
+      </label>
+      <button class="bouton-rouge w-full">Ajouter l'outil</button>
+    </div>
+  </form>
+</Page>
