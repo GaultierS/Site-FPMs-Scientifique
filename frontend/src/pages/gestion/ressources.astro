@@ -28,7 +28,7 @@ const { locaux, imprimantes } = await reponse.json();
       </tr>
       {locaux.map((local: any) => (
         <tr>
-          <td>{local.nom}</td>
+          <td>Local 700</td>
           <td>
             <form method="POST" action="/php/gestion/ressources/changer_code.php" class="flex gap-2">
               <input type="hidden" name="id_local" value={local.id_local} />
@@ -51,13 +51,13 @@ const { locaux, imprimantes } = await reponse.json();
       {imprimantes.map((imprimante: any) => (
         <tr>
           <td>{imprimante.modele}</td>
-          <td>{imprimante.multi_filament ? "Oui" : "Non"}</td>
+          <td>{imprimante.ams ? "Oui" : "Non"}</td>
         </tr>
       ))}
     </table>
     <form method="POST" action="/php/gestion/ressources/ajouter_imprimante.php" class="flex flex-wrap items-center gap-2">
       <input name="modele" required placeholder="Nouvelle imprimante" class="champ petit" />
-      <label class="text-sm"><input type="checkbox" name="multi_filament" /> AMS </label>
+      <label class="text-sm"><input type="checkbox" name="ams" /> AMS </label>
       <button class="bouton-blanc petit">Ajouter</button>
     </form>
   </section>

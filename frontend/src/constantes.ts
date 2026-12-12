@@ -5,7 +5,7 @@
 export const comite = [
   { role: "Président", name: "Antonin Meunier" },
   { role: "Trésorier", name: "Romain Bequet" },
-  { role: "Délégué matériel", name: "Baptiste Spriet" },
+  { role: "Délégué matériel", name: "Batiste Spriet" },
 ];
 
 // les dev (footer)

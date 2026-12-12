@@ -12,7 +12,7 @@ if (!Astro.cookies.get("est_admin")) {
   return Astro.redirect("/");
 }
 
-const type = Astro.url.searchParams.get("type") ?? "local";
+const type = Astro.url.searchParams.get("type") == "imprimante" ? "imprimante" : "local";
 
 // un onglet par ressource
 const onglets = [

@@ -30,10 +30,12 @@ if (!Astro.cookies.get("est_admin")) {
   <form method="POST" action="/php/gestion/outils/ajouter_outil.php" enctype="multipart/form-data" class="grid gap-6 md:grid-cols-2">
     <div class="encadre space-y-4">
       <h2>Photo</h2>
-      <div class="photo rounded-lg">Pas de photo</div>
+      <!-- aperçu : la photo choisie s'affiche ici avant l'envoi -->
+      <img id="apercu" alt="Aperçu" class="photo hidden rounded-lg" />
+      <div id="sans-photo" class="photo rounded-lg">Pas de photo</div>
       <label class="etiquette">
         <strong>Ajouter une photo (facultatif)</strong>
-        <input type="file" name="photo" accept="image/*" class="champ-fichier" />
+        <input type="file" name="photo" accept="image/*" onchange="document.getElementById('apercu').src = URL.createObjectURL(this.files[0]); document.getElementById('apercu').classList.remove('hidden'); document.getElementById('sans-photo')?.remove()" class="champ-fichier" />
       </label>
     </div>
 

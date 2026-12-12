@@ -4,12 +4,12 @@
 
 require '../verifier_admin.php';
 
-$sql = "SELECT id_local, nom, code_cadenas FROM scientifique.local ORDER BY nom";
+$sql = "SELECT id_local, code_cadenas FROM scientifique.local ORDER BY id_local";
 $requete = $base->prepare($sql);
 $requete->execute();
 $locaux = $requete->fetchAll(PDO::FETCH_ASSOC);
 
-$sql = "SELECT id_imprimante, modele, multi_filament FROM scientifique.imprimante ORDER BY modele";
+$sql = "SELECT id_imprimante, modele, ams FROM scientifique.imprimante ORDER BY modele";
 $requete = $base->prepare($sql);
 $requete->execute();
 $imprimantes = $requete->fetchAll(PDO::FETCH_ASSOC);
