@@ -1,5 +1,5 @@
 ---
-import Layout from "@layouts/Layout.astro";
+import Page from "@components/Page.astro";
 
 // Si login.php nous renvoie ici avec ?erreur=1 dans l'adresse, on affiche un message
 const erreur = Astro.url.searchParams.get("erreur");
@@ -8,35 +8,29 @@ const erreur = Astro.url.searchParams.get("erreur");
 const idSso = Astro.cookies.get("id_sso")?.value;
 ---
 
-<Layout title="Connexion">
-  <main class="page">
-    <div class="colonne-etroite">
-      <h1>Connexion</h1>
+<Page titre="Connexion" etroite>
+  {idSso ? (
+    <section class="encadre">
+      <p>Connecté en tant que <strong>{idSso}</strong>.</p>
+      <a class="bouton-blanc inline-block" href="/php/compte/logout.php">Déconnexion</a>
+    </section>
+  ) : (
+  <section class="encadre">
+    <p>Connecte-toi avec ton identifiant UMONS.</p>
 
-      {idSso ? (
-        <section class="encadre">
-          <p>Connecté en tant que <strong>{idSso}</strong>.</p>
-          <a class="bouton-blanc inline-block" href="/php/compte/logout.php">Déconnexion</a>
-        </section>
-      ) : (
-      <section class="encadre">
-        <p>Connecte-toi avec ton identifiant UMONS.</p>
+    {erreur && <p class="lien">Identifiant ou mot de passe incorrect.</p>}
 
-        {erreur && <p class="lien">Identifiant ou mot de passe incorrect.</p>}
-
-        <form method="POST" action="/php/compte/login.php" class="space-y-3 text-left">
-          <label class="block">
-            Identifiant
-            <input name="identifiant" required class="champ w-full" />
-          </label>
-          <label class="block">
-            Mot de passe
-            <input name="mot_de_passe" type="password" required class="champ w-full" />
-          </label>
-          <button type="submit" class="bouton-rouge">Se connecter</button>
-        </form>
-      </section>
-      )}
-    </div>
-  </main>
-</Layout>
+    <form method="POST" action="/php/compte/login.php" class="space-y-3 text-left">
+      <label class="block">
+        Identifiant
+        <input name="identifiant" required class="champ w-full" />
+      </label>
+      <label class="block">
+        Mot de passe
+        <input name="mot_de_passe" type="password" required class="champ w-full" />
+      </label>
+      <button type="submit" class="bouton-rouge">Se connecter</button>
+    </form>
+  </section>
+  )}
+</Page>

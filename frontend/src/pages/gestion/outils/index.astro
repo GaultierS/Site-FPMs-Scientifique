@@ -2,22 +2,16 @@
 // gestion/outils/index.astro :
 // liste des outils avec leur stock, et liens vers l'ajout, la modification et l'historique
 
-import Layout from "@layouts/Layout.astro";
-import Onglets from "@components/Onglets.astro";
-
-// les onglets des pages outils
-const onglets = [
-  { href: "/gestion/outils", texte: "Stock" },
-  { href: "/gestion/outils/ajouter", texte: "Ajouter un outil" },
-  { href: "/gestion/outils/historique", texte: "Historique" },
-];
+import Page from "@components/Page.astro";
+import Messages from "@components/Messages.astro";
+import OngletsOutils from "@components/OngletsOutils.astro";
+import Recherche from "@components/Recherche.astro";
 
 // pas admin -> retour à l'accueil
 if (!Astro.cookies.get("est_admin")) {
   return Astro.redirect("/");
 }
 
-const ok = Astro.url.searchParams.get("ok");
 const recherche = Astro.url.searchParams.get("recherche") ?? "";
 
 // les outils recherchés (php de la page d'emprunt)
@@ -25,48 +19,37 @@ const reponse = await fetch("http://localhost:8000/emprunt/outils_bd.php?recherc
 const outils = await reponse.json();
 ---
 
-<Layout title="Gestion des outils">
-  <main class="page">
-    <div class="colonne">
-      <a href="/gestion" class="bouton-blanc petit inline-block text-sm">← Retour</a>
-      <h1>Gestion des outils</h1>
+<Page titre="Gestion des outils" retour="/gestion">
+  <OngletsOutils />
 
-      <Onglets onglets={onglets} actif="/gestion/outils" />
+  <Messages ok="L'outil a bien été ajouté." />
 
-      {ok && <p class="encadre-clair">L'outil a bien été ajouté.</p>}
+  <section class="encadre">
+    <Recherche />
 
-      <section class="encadre">
-        <form method="GET" class="flex gap-2">
-          <input name="recherche" value={recherche} placeholder="Rechercher un outil..." class="champ w-full" />
-          <button type="submit" class="bouton-rouge">Rechercher</button>
-          <a href="/gestion/outils" class="bouton-blanc">Effacer</a>
-        </form>
-
-        <table class="tableau">
-          <tr>
-            <th>Photo</th>
-            <th>Outil</th>
-            <th>Stock</th>
-            <th></th>
-          </tr>
-          {outils.map((outil: any) => (
-            <tr>
-              <td>
-                {outil.a_photo ? (
-                  <img src={"/php/emprunt/photo.php?id_outil=" + outil.id_outil} alt={outil.nom} class="h-12 w-12 rounded object-cover" />
-                ) : (
-                  <div class="flex h-12 w-12 items-center justify-center rounded bg-rouge-clair text-xs text-rouge">-</div>
-                )}
-              </td>
-              <td>{outil.nom}</td>
-              <td>{outil.quantite_disponible}</td>
-              <td class="text-right">
-                <a href={"/gestion/outils/modifier?id=" + outil.id_outil} class="lien">Modifier</a>
-              </td>
-            </tr>
-          ))}
-        </table>
-      </section>
-    </div>
-  </main>
-</Layout>
+    <table class="tableau">
+      <tr>
+        <th>Photo</th>
+        <th>Outil</th>
+        <th>Stock</th>
+        <th></th>
+      </tr>
+      {outils.map((outil: any) => (
+        <tr>
+          <td>
+            {outil.a_photo ? (
+              <img src={"/php/emprunt/photo.php?id_outil=" + outil.id_outil} alt={outil.nom} class="h-12 w-12 rounded object-cover" />
+            ) : (
+              <div class="flex h-12 w-12 items-center justify-center rounded bg-rouge-clair text-xs text-rouge">-</div>
+            )}
+          </td>
+          <td>{outil.nom}</td>
+          <td>{outil.quantite_disponible}</td>
+          <td class="text-right">
+            <a href={"/gestion/outils/modifier?id=" + outil.id_outil} class="lien">Modifier</a>
+          </td>
+        </tr>
+      ))}
+    </table>
+  </section>
+</Page>

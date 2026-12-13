@@ -1,0 +1,20 @@
+---
+// BoutonStatut.astro :
+// un bouton qui envoie au PHP des champs cachés (l'id de la ligne, le nouveau statut...)
+
+interface Props {
+  action: string; // fichier PHP qui reçoit le formulaire
+  champs: Record<string, string | number>; // tout les champs cachés
+  blanc?: boolean; // bouton blanc ou rouge
+}
+
+const { action, champs, blanc } = Astro.props;
+---
+
+<form method="POST" action={action}>
+  <!-- Object.entries transforme { id_panier: 3, statut: "pret" } en [["id_panier", 3], ["statut", "pret"]] -->
+  {Object.entries(champs).map(([nom, valeur]) => (
+    <input type="hidden" name={nom} value={valeur} />
+  ))}
+  <button class={blanc ? "bouton-blanc petit" : "bouton-rouge petit"}><slot /></button>
+</form>

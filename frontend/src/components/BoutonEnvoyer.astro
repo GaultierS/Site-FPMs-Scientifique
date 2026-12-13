@@ -1,0 +1,20 @@
+---
+// BoutonEnvoyer.astro :
+// bouton d'envoi d'un formulaire, grisé si on n'est pas connecté (avec un message au-dessus)
+// utilisation : <BoutonEnvoyer message="Connecte-toi pour réserver un créneau.">Confirmer ma réservation</BoutonEnvoyer>
+
+interface Props {
+  message: string; // texte affiché si on n'est pas connecté
+  large?: boolean; // bouton sur toute la largeur
+}
+
+const { message, large } = Astro.props;
+
+// Regarder si l'utilisateur est connecté avec le cookie
+const connecte = Astro.cookies.get("id_sso");
+---
+
+{!connecte && <p class="text-rouge">{message}</p>}
+<button type="submit" class={large ? "bouton-rouge w-full disabled:opacity-50" : "bouton-rouge disabled:opacity-50"} disabled={!connecte}>
+  <slot />
+</button>

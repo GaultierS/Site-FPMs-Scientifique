@@ -1,0 +1,16 @@
+---
+// ChoixDates.astro :
+// les champs Début et Fin d'une réservation (à mettre dans un <form>)
+// remplis à la main ou par un clic dans le Calendrier (qui cherche les champs name="debut" et name="fin")
+---
+
+<div class="grid gap-4 sm:grid-cols-2">
+  <label class="etiquette">
+    <strong>Début</strong>
+    <input type="datetime-local" name="debut" step="900" required class="champ" />
+  </label>
+  <label class="etiquette">
+    <strong>Fin</strong>
+    <input type="datetime-local" name="fin" step="900" required class="champ" />
+  </label>
+</div>

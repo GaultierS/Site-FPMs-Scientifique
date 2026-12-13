@@ -104,6 +104,14 @@
   .champ {
     @apply rounded-lg border-2 border-noir px-4 py-2;
   }
+  /* <label> d'un champ : le titre en <strong> au-dessus, le champ en dessous */
+  .etiquette {
+    @apply flex flex-col gap-2;
+  }
+  /* champ pour choisir un fichier (exemple : photo d'outil) */
+  .champ-fichier {
+    @apply text-sm file:mr-3 file:rounded-lg file:border-2 file:border-rouge file:bg-white file:px-3 file:py-1 file:text-rouge;
+  }
   /* Lien dans le texte */
   .lien {
     @apply font-medium text-rouge underline;

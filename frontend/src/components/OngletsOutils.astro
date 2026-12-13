@@ -1,0 +1,15 @@
+---
+// OngletsOutils.astro :
+// les onglets des 3 pages de gestion des outils (Stock, Ajouter, Historique)
+// l'onglet actif est celui de l'adresse de la page actuelle
+
+import Onglets from "@components/Onglets.astro";
+
+const onglets = [
+  { href: "/gestion/outils", texte: "Stock" },
+  { href: "/gestion/outils/ajouter", texte: "Ajouter un outil" },
+  { href: "/gestion/outils/historique", texte: "Historique" },
+];
+---
+
+<Onglets onglets={onglets} actif={Astro.url.pathname} />

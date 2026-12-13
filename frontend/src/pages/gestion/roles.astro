@@ -2,7 +2,7 @@
 // gestion/roles.astro :
 // donner ou retirer le rôle admin aux utilisateurs
 
-import Layout from "@layouts/Layout.astro";
+import Page from "@components/Page.astro";
 
 if (!Astro.cookies.get("est_admin")) {
   return Astro.redirect("/");
@@ -16,44 +16,37 @@ const reponse = await fetch("http://localhost:8000/gestion/roles/utilisateurs_bd
 const utilisateurs = await reponse.json();
 ---
 
-<Layout title="Admins">
-  <main class="page">
-    <div class="colonne">
-      <a href="/gestion" class="bouton-blanc petit inline-block text-sm">← Retour</a>
-      <h1>Gestion des admins</h1>
-
-      <section class="encadre">
-        <p class="mb-4 text-sm">Seules les personnes qui se sont déjà connectées une fois apparaissent ici.</p>
-        <table class="tableau">
-          <tr>
-            <th>Utilisateur</th>
-            <th>Inscrit le</th>
-            <th>Rôle</th>
-            <th></th>
-          </tr>
-          {utilisateurs.map((utilisateur: any) => (
-            <tr>
-              <td>{utilisateur.id_sso}</td>
-              <td>{utilisateur.date_inscription}</td>
-              <td>{utilisateur.est_admin ? "Admin" : "Membre"}</td>
-              <td>
-                <!-- sur sa propre ligne : confirm() ouvre une fenêtre OK / Annuler, Annuler = le formulaire n'est pas envoyé -->
-                <form method="POST" action="/php/gestion/roles/changer_admin.php"
-                      onsubmit={utilisateur.id_sso == moi ? "return confirm('Vous ne pourrez plus accéder à la gestion. Continuer ?')" : undefined}>
-                  <input type="hidden" name="id_sso" value={utilisateur.id_sso} />
-                  {utilisateur.id_sso == moi ? (
-                    <button class="bouton-blanc petit">Me retirer admin</button>
-                  ) : (
-                    <button class={utilisateur.est_admin ? "bouton-blanc petit" : "bouton-rouge petit"}>
-                      {utilisateur.est_admin ? "Retirer admin" : "Rendre admin"}
-                    </button>
-                  )}
-                </form>
-              </td>
-            </tr>
-          ))}
-        </table>
-      </section>
-    </div>
-  </main>
-</Layout>
+<Page titre="Gestion des admins" retour="/gestion">
+  <section class="encadre">
+    <p class="mb-4 text-sm">Seules les personnes qui se sont déjà connectées une fois apparaissent ici.</p>
+    <table class="tableau">
+      <tr>
+        <th>Utilisateur</th>
+        <th>Inscrit le</th>
+        <th>Rôle</th>
+        <th></th>
+      </tr>
+      {utilisateurs.map((utilisateur: any) => (
+        <tr>
+          <td>{utilisateur.id_sso}</td>
+          <td>{utilisateur.date_inscription}</td>
+          <td>{utilisateur.est_admin ? "Admin" : "Membre"}</td>
+          <td>
+            <!-- sur sa propre ligne : confirm() ouvre une fenêtre OK / Annuler, Annuler = le formulaire n'est pas envoyé -->
+            <form method="POST" action="/php/gestion/roles/changer_admin.php"
+                  onsubmit={utilisateur.id_sso == moi ? "return confirm('Vous ne pourrez plus accéder à la gestion. Continuer ?')" : undefined}>
+              <input type="hidden" name="id_sso" value={utilisateur.id_sso} />
+              {utilisateur.id_sso == moi ? (
+                <button class="bouton-blanc petit">Me retirer admin</button>
+              ) : (
+                <button class={utilisateur.est_admin ? "bouton-blanc petit" : "bouton-rouge petit"}>
+                  {utilisateur.est_admin ? "Retirer admin" : "Rendre admin"}
+                </button>
+              )}
+            </form>
+          </td>
+        </tr>
+      ))}
+    </table>
+  </section>
+</Page>
