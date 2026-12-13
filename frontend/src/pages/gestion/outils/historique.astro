@@ -3,14 +3,7 @@
 // toutes les entrées et sorties d'outils (copie de l'historique de modifier.astro, pour tous les outils)
 
 import Page from "@components/Page.astro";
-import Onglets from "@components/Onglets.astro";
-
-// les onglets des pages outils
-const onglets = [
-  { href: "/gestion/outils", texte: "Stock" },
-  { href: "/gestion/outils/ajouter", texte: "Ajouter un outil" },
-  { href: "/gestion/outils/historique", texte: "Historique" },
-];
+import OngletsOutils from "@components/OngletsOutils.astro";
 
 // pas admin -> retour à l'accueil
 if (!Astro.cookies.get("est_admin")) {
@@ -24,7 +17,7 @@ const historique = await reponse.json();
 ---
 
 <Page titre="Gestion des outils" retour="/gestion">
-  <Onglets onglets={onglets} actif="/gestion/outils/historique" />
+  <OngletsOutils />
 
   <section class="encadre">
     {historique.length == 0 ? (

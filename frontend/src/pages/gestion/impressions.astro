@@ -5,6 +5,7 @@
 import Page from "@components/Page.astro";
 import Messages from "@components/Messages.astro";
 import Onglets from "@components/Onglets.astro";
+import BoutonStatut from "@components/BoutonStatut.astro";
 
 if (!Astro.cookies.get("est_admin")) {
   return Astro.redirect("/");
@@ -38,10 +39,7 @@ const couleurs = await reponseCouleurs.json();
     <h2>Couleurs disponibles</h2>
     <div class="flex flex-wrap items-center gap-2">
       {couleurs.map((couleur: any) => (
-        <form method="POST" action="/php/gestion/impressions/supprimer_couleur.php">
-          <input type="hidden" name="nom" value={couleur.nom} />
-          <button class="bouton-blanc petit">{couleur.nom} ✕</button>
-        </form>
+        <BoutonStatut action="/php/gestion/impressions/supprimer_couleur.php" champs={{ nom: couleur.nom }} blanc>{couleur.nom} ✕</BoutonStatut>
       ))}
       <form method="POST" action="/php/gestion/impressions/ajouter_couleur.php" class="flex gap-2">
         <input name="nom" required placeholder="Nouvelle couleur" class="champ petit w-36" />
@@ -80,11 +78,7 @@ const couleurs = await reponseCouleurs.json();
             </td>
             <td class="flex flex-wrap gap-2">
               {impression.statut == "en_attente" && (
-                <form method="POST" action="/php/gestion/impressions/changer_statut_impression.php">
-                  <input type="hidden" name="id_impression" value={impression.id_impression} />
-                  <input type="hidden" name="statut" value="en_cours" />
-                  <button class="bouton-rouge petit">Lancer</button>
-                </form>
+                <BoutonStatut action="/php/gestion/impressions/changer_statut_impression.php" champs={{ id_impression: impression.id_impression, statut: "en_cours" }}>Lancer</BoutonStatut>
               )}
               <!-- terminée : on note le poids et la durée (pour les statistiques) -->
               {impression.statut == "en_cours" && (
@@ -97,11 +91,7 @@ const couleurs = await reponseCouleurs.json();
                 </form>
               )}
               {(impression.statut == "en_attente" || impression.statut == "en_cours") && (
-                <form method="POST" action="/php/gestion/impressions/changer_statut_impression.php">
-                  <input type="hidden" name="id_impression" value={impression.id_impression} />
-                  <input type="hidden" name="statut" value="refusee" />
-                  <button class="bouton-blanc petit">Refuser</button>
-                </form>
+                <BoutonStatut action="/php/gestion/impressions/changer_statut_impression.php" champs={{ id_impression: impression.id_impression, statut: "refusee" }} blanc>Refuser</BoutonStatut>
               )}
             </td>
           </tr>

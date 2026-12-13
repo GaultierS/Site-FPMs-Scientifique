@@ -5,6 +5,7 @@
 import Page from "@components/Page.astro";
 import Messages from "@components/Messages.astro";
 import Onglets from "@components/Onglets.astro";
+import BoutonStatut from "@components/BoutonStatut.astro";
 import Calendrier from "@components/Calendrier.astro";
 import ChoixDates from "@components/ChoixDates.astro";
 
@@ -78,27 +79,13 @@ const reservations = await reponse.json();
             <td>{reservation.statut}</td>
             <td class="flex flex-wrap gap-2">
               {reservation.statut == "en_attente" && (
-                <form method="POST" action="/php/gestion/reservations/changer_statut_reservation.php">
-                  <input type="hidden" name="id_reservation" value={reservation.id_reservation} />
-                  <input type="hidden" name="type" value={type} />
-                  <input type="hidden" name="statut" value="acceptee" />
-                  <button class="bouton-rouge petit">Accepter</button>
-                </form>
+                <BoutonStatut action="/php/gestion/reservations/changer_statut_reservation.php" champs={{ id_reservation: reservation.id_reservation, type: type, statut: "acceptee" }}>Accepter</BoutonStatut>
               )}
               {reservation.statut == "indisponible" && (
-                <form method="POST" action="/php/gestion/reservations/retirer_blocage.php">
-                  <input type="hidden" name="id_reservation" value={reservation.id_reservation} />
-                  <input type="hidden" name="type" value={type} />
-                  <button class="bouton-blanc petit">Retirer</button>
-                </form>
+                <BoutonStatut action="/php/gestion/reservations/retirer_blocage.php" champs={{ id_reservation: reservation.id_reservation, type: type }} blanc>Retirer</BoutonStatut>
               )}
               {reservation.statut != "refusee" && reservation.statut != "indisponible" && (
-                <form method="POST" action="/php/gestion/reservations/changer_statut_reservation.php">
-                  <input type="hidden" name="id_reservation" value={reservation.id_reservation} />
-                  <input type="hidden" name="type" value={type} />
-                  <input type="hidden" name="statut" value="refusee" />
-                  <button class="bouton-blanc petit">Refuser</button>
-                </form>
+                <BoutonStatut action="/php/gestion/reservations/changer_statut_reservation.php" champs={{ id_reservation: reservation.id_reservation, type: type, statut: "refusee" }} blanc>Refuser</BoutonStatut>
               )}
             </td>
           </tr>

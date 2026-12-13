@@ -4,24 +4,16 @@
 
 import Page from "@components/Page.astro";
 import Messages from "@components/Messages.astro";
-import Onglets from "@components/Onglets.astro";
-
-// les onglets des pages outils
-const onglets = [
-  { href: "/gestion/outils", texte: "Stock" },
-  { href: "/gestion/outils/ajouter", texte: "Ajouter un outil" },
-  { href: "/gestion/outils/historique", texte: "Historique" },
-];
+import OngletsOutils from "@components/OngletsOutils.astro";
 
 // pas admin -> retour à l'accueil
 if (!Astro.cookies.get("est_admin")) {
   return Astro.redirect("/");
 }
-
 ---
 
 <Page titre="Gestion des outils" retour="/gestion">
-  <Onglets onglets={onglets} actif="/gestion/outils/ajouter" />
+  <OngletsOutils />
 
   <Messages erreur="Erreur : nom déjà utilisé, quantité impossible ou photo trop lourde (2 Mo max)." />
 

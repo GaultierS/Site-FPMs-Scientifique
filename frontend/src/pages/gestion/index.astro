@@ -8,33 +8,25 @@ import Page from "@components/Page.astro";
 if (!Astro.cookies.get("est_admin")) {
   return Astro.redirect("/");
 }
+
+// une carte par partie de la gestion
+const parties = [
+  { href: "/gestion/emprunts", titre: "Emprunts", texte: "Valider, préparer et récupérer les demandes d'outils." },
+  { href: "/gestion/outils", titre: "Outils", texte: "Ajouter un outil, changer le stock." },
+  { href: "/gestion/reservations", titre: "Réservations", texte: "Créneaux du local et de l'imprimante." },
+  { href: "/gestion/impressions", titre: "Impressions", texte: "Télécharger les fichiers, suivre les impressions." },
+  { href: "/gestion/ressources", titre: "Locaux et imprimantes", texte: "Code du cadenas, ajouter une imprimante." },
+  { href: "/gestion/roles", titre: "Admins", texte: "Donner ou retirer le rôle admin." },
+];
 ---
 
 <Page titre="Gestion">
   <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-    <a href="/gestion/emprunts" class="carte-image p-6 hover:bg-rouge-clair">
-      <h3 class="text-rouge">Emprunts</h3>
-      <p>Valider, préparer et récupérer les demandes d'outils.</p>
-    </a>
-    <a href="/gestion/outils" class="carte-image p-6 hover:bg-rouge-clair">
-      <h3 class="text-rouge">Outils</h3>
-      <p>Ajouter un outil, changer le stock.</p>
-    </a>
-    <a href="/gestion/reservations" class="carte-image p-6 hover:bg-rouge-clair">
-      <h3 class="text-rouge">Réservations</h3>
-      <p>Créneaux du local et de l'imprimante.</p>
-    </a>
-    <a href="/gestion/impressions" class="carte-image p-6 hover:bg-rouge-clair">
-      <h3 class="text-rouge">Impressions</h3>
-      <p>Télécharger les fichiers, suivre les impressions.</p>
-    </a>
-    <a href="/gestion/ressources" class="carte-image p-6 hover:bg-rouge-clair">
-      <h3 class="text-rouge">Locaux et imprimantes</h3>
-      <p>Code du cadenas, ajouter une imprimante.</p>
-    </a>
-    <a href="/gestion/roles" class="carte-image p-6 hover:bg-rouge-clair">
-      <h3 class="text-rouge">Admins</h3>
-      <p>Donner ou retirer le rôle admin.</p>
-    </a>
+    {parties.map((partie) => (
+      <a href={partie.href} class="carte-image p-6 hover:bg-rouge-clair">
+        <h3 class="text-rouge">{partie.titre}</h3>
+        <p>{partie.texte}</p>
+      </a>
+    ))}
   </div>
 </Page>
