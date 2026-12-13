@@ -208,7 +208,7 @@ const moi = Astro.cookies.get("id_sso")?.value ?? "";
         const debut = Math.max(choix.debut, Number(col.dataset.jour));
         const fin = Math.min(choix.fin, Number(col.dataset.lendemain));
         if (fin <= debut) continue;
-        const bloc = el("div", "pointer-events-none absolute inset-x-0.5 z-20 rounded border-2 border-rouge bg-rouge/20 px-1 text-xs font-semibold text-rouge", heure(new Date(choix.debut)) + " – " + heure(new Date(choix.fin)));
+        const bloc = el("div", "pointer-events-none absolute inset-x-0.5 z-10 truncate rounded border-2 border-rouge bg-rouge/20 px-1 text-xs font-semibold text-rouge", heure(new Date(choix.debut)) + " – " + heure(new Date(choix.fin)));
         bloc.dataset.choix = "";
         bloc.style.top = ((debut - Number(col.dataset.jour)) / HEURE_MS) * H + "px";
         bloc.style.height = ((fin - debut) / HEURE_MS) * H + "px";
@@ -224,12 +224,14 @@ const moi = Astro.cookies.get("id_sso")?.value ?? "";
       afficherChoix();
     }
 
-    // l'heure (arrondie à la demi-heure) sous le pointeur, dans n'importe quel jour, ou null
+    // l'heure (arrondie à la demi-heure) sous le pointeur, dans n'importe quel jour, ou null (aussi si c'est dans le passé)
     function heureSous(x: number, y: number) {
       const col = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-jour]");
       if (!col) return null;
       const hauteur = y - col.getBoundingClientRect().top;
-      return Number(col.dataset.jour) + Math.floor(hauteur / (H / 2)) * (HEURE_MS / 2);
+      const t = Number(col.dataset.jour) + Math.floor(hauteur / (H / 2)) * (HEURE_MS / 2);
+      if (t < Date.now()) return null; // pas de sélection dans le passé
+      return t;
     }
 
     if (root.dataset.selection) {

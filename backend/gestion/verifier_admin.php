@@ -5,6 +5,7 @@
 // Comme d'habitude pour tout utilisateur
 session_start();
 require '../../connexion.php'; // depuis gestion/<sous-dossier>/ on remonte de deux dossiers
+require '../../compte/verifier_connexion.php';
 
 // Mais avec le check admin
 $sql = "SELECT est_admin FROM scientifique.utilisateur WHERE id_sso = :id_sso";

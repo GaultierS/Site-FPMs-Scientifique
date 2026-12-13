@@ -4,6 +4,7 @@
 
 session_start(); // récupérer la session en cours
 require '../connexion.php';
+require '../compte/verifier_connexion.php';
 
 $id_sso = $_SESSION['id_sso'];
 
