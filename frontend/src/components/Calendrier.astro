@@ -15,7 +15,7 @@ const { type, selection = false } = Astro.props;
 const moi = Astro.cookies.get("id_sso")?.value ?? "";
 ---
 
-<section data-calendrier data-type={type} data-selection={selection ? "1" : ""} data-moi={moi} class="encadre mx-auto max-w-5xl">
+<section data-calendrier data-type={type} data-selection={selection ? "1" : ""} data-moi={moi} class="carte mx-auto max-w-5xl">
   <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
     <h2 class="text-lg text-rouge" data-titre>Semaine</h2>
     <div class="grid w-full grid-cols-3 gap-2 text-sm font-semibold sm:w-96">
