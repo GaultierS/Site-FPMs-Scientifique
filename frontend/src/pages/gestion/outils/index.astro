@@ -5,6 +5,7 @@
 import Page from "@components/Page.astro";
 import Messages from "@components/Messages.astro";
 import Onglets from "@components/Onglets.astro";
+import Recherche from "@components/Recherche.astro";
 
 // les onglets des pages outils
 const onglets = [
@@ -31,11 +32,7 @@ const outils = await reponse.json();
   <Messages ok="L'outil a bien été ajouté." />
 
   <section class="encadre">
-    <form method="GET" class="flex gap-2">
-      <input name="recherche" value={recherche} placeholder="Rechercher un outil..." class="champ w-full" />
-      <button type="submit" class="bouton-rouge">Rechercher</button>
-      <a href="/gestion/outils" class="bouton-blanc">Effacer</a>
-    </form>
+    <Recherche />
 
     <table class="tableau">
       <tr>

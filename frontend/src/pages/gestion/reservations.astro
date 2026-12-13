@@ -6,6 +6,7 @@ import Page from "@components/Page.astro";
 import Messages from "@components/Messages.astro";
 import Onglets from "@components/Onglets.astro";
 import Calendrier from "@components/Calendrier.astro";
+import ChoixDates from "@components/ChoixDates.astro";
 
 // pas admin -> retour à l'accueil
 if (!Astro.cookies.get("est_admin")) {
@@ -38,17 +39,8 @@ const reservations = await reponse.json();
   <form method="POST" action="/php/gestion/reservations/bloquer_creneau.php" class="encadre space-y-4">
     <input type="hidden" name="type" value={type} />
     <h2>Bloquer un créneau</h2>
-    <!-- début et fin : remplis à la main ou par un clic dans le calendrier (step 900 = par quart d'heure) -->
-    <div class="grid gap-4 sm:grid-cols-2">
-      <label class="etiquette">
-        <strong>Début</strong>
-        <input type="datetime-local" name="debut" step="900" required class="champ" />
-      </label>
-      <label class="etiquette">
-        <strong>Fin</strong>
-        <input type="datetime-local" name="fin" step="900" required class="champ" />
-      </label>
-    </div>
+    <!-- début et fin : remplis à la main ou par un clic dans le calendrier -->
+    <ChoixDates />
     <label class="etiquette">
       <strong>Motif (facultatif)</strong>
       <input name="motif" class="champ" placeholder="ex : cours" />

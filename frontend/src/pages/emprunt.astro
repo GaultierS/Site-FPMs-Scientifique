@@ -4,9 +4,8 @@
 
 import Page from "@components/Page.astro";
 import Messages from "@components/Messages.astro";
-
-// Regarder si l'utilisateur est connecté avec le cookie
-const connecte = Astro.cookies.get("id_sso");
+import Recherche from "@components/Recherche.astro";
+import BoutonEnvoyer from "@components/BoutonEnvoyer.astro";
 
 // la recherche tapée dans l'adresse (/emprunt?recherche=...)
 const recherche = Astro.url.searchParams.get("recherche") ?? "";
@@ -32,11 +31,7 @@ const demandes = await reponseDemandes.json();
   <Messages ok="Ta demande a bien été envoyée." erreur="Erreur lors de l'envoi de la demande : aucun outil sélectionné ou stock insuffisant." />
 
   <!-- recherche -->
-  <form method="GET" class="flex gap-2">
-    <input name="recherche" value={recherche} placeholder="Rechercher un outil..." class="champ w-full" />
-    <button type="submit" class="bouton-rouge">Rechercher</button>
-    <a href="/emprunt" class="bouton-blanc">Effacer</a>
-  </form>
+  <Recherche />
 
   <!-- les outils à gauche et le aside pour la demande à droite -->
   <form id="formulaire-demande" method="POST" action="/php/emprunt/confirmer_demande.php" class="grid gap-6 lg:grid-cols-[1fr_18rem]">
@@ -74,8 +69,8 @@ const demandes = await reponseDemandes.json();
       <ul id="liste-demande">
         <li>Aucun outil sélectionné.</li>
       </ul>
-      {!connecte && <p class="text-rouge">Connecte-toi pour envoyer une demande.</p>} <!-- Empecher d'envoyer un formulaire si on est pas connecté -->
-      <button type="submit" class="bouton-rouge w-full disabled:opacity-50" disabled={!connecte}>Confirmer ma demande</button>
+      <!-- grisé si on n'est pas connecté -->
+      <BoutonEnvoyer message="Connecte-toi pour envoyer une demande." large>Confirmer ma demande</BoutonEnvoyer>
     </aside>
   </form>
 

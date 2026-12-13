@@ -4,9 +4,7 @@
 
 import Page from "@components/Page.astro";
 import Messages from "@components/Messages.astro";
-
-// Regarder si l'utilisateur est connecté avec le cookie
-const connecte = Astro.cookies.get("id_sso");
+import BoutonEnvoyer from "@components/BoutonEnvoyer.astro";
 
 // on récupère les anciennes demandes d'impression de l'utilisateur
 const reponseImpressions = await fetch("http://localhost:8000/impression/mes_impressions_bd.php", {
@@ -60,11 +58,8 @@ const couleurs = await reponseCouleurs.json();
       <textarea name="commentaire" rows="3" class="champ" placeholder="Donnez des précisions sur votre impression concernant le nombre de pièces, le matériau, les dimensions ou toute autre information utile..."></textarea>
     </label>
 
-    <!-- Empecher d'envoyer un formulaire si on est pas connecté -->
-    {!connecte && <p class="text-rouge">Connectez-vous pour envoyer une impression.</p>}
-    <button type="submit" class="bouton-rouge disabled:opacity-50" disabled={!connecte}>
-      Envoyer mon impression
-    </button>
+    <!-- grisé si on n'est pas connecté -->
+    <BoutonEnvoyer message="Connectez-vous pour envoyer une impression.">Envoyer mon impression</BoutonEnvoyer>
   </form>
 
   <section class="encadre text-left">

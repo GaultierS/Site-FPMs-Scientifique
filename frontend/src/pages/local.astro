@@ -4,10 +4,9 @@
 
 import Page from "@components/Page.astro";
 import Messages from "@components/Messages.astro";
+import BoutonEnvoyer from "@components/BoutonEnvoyer.astro";
 import Calendrier from "@components/Calendrier.astro";
-
-// Regarder si l'utilisateur est connecté avec le cookie
-const connecte = Astro.cookies.get("id_sso");
+import ChoixDates from "@components/ChoixDates.astro";
 ---
 
 <Page titre="Réservation du local">
@@ -27,17 +26,8 @@ const connecte = Astro.cookies.get("id_sso");
     <input type="hidden" name="type" value="local" />
     <h2>Ma réservation</h2>
 
-    <!-- début et fin : remplis à la main ou par un clic dans le calendrier (step 900 = par quart d'heure) -->
-    <div class="grid gap-4 sm:grid-cols-2">
-      <label class="etiquette">
-        <strong>Début</strong>
-        <input type="datetime-local" name="debut" step="900" required class="champ" />
-      </label>
-      <label class="etiquette">
-        <strong>Fin</strong>
-        <input type="datetime-local" name="fin" step="900" required class="champ" />
-      </label>
-    </div>
+    <!-- début et fin : remplis à la main ou par un clic dans le calendrier -->
+    <ChoixDates />
 
     <label class="etiquette">
       <strong>Groupe (facultatif)</strong>
@@ -49,10 +39,7 @@ const connecte = Astro.cookies.get("id_sso");
       <textarea name="commentaire" rows="3" class="champ" placeholder="Ce que tu comptes faire au local..."></textarea>
     </label>
 
-    <!-- Empecher d'envoyer un formulaire si on est pas connecté -->
-    {!connecte && <p class="text-rouge">Connecte-toi pour réserver un créneau.</p>}
-    <button type="submit" class="bouton-rouge disabled:opacity-50" disabled={!connecte}>
-      Confirmer ma réservation
-    </button>
+    <!-- grisé si on n'est pas connecté -->
+    <BoutonEnvoyer message="Connecte-toi pour réserver un créneau.">Confirmer ma réservation</BoutonEnvoyer>
   </form>
 </Page>
